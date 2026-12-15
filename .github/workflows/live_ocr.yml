@@ -63,6 +63,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r python_bot/ocr_requirements.txt
 
+      - name: Configure TLS certificates for OpenCV FFmpeg
+        run: |
+          sudo mkdir -p /etc/pki/tls/certs
+          sudo ln -sf /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt
+
       - name: Prepare optional YouTube cookies
         if: ${{ env.HAS_COOKIES == 'true' }}
         env:
@@ -76,6 +81,7 @@ jobs:
           YOUTUBE_LIVE_URL: ${{ secrets.YOUTUBE_LIVE_URL }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           API_SECRET_TOKEN: ${{ secrets.API_SECRET_TOKEN }}
+          SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
         run: |
           EXTRA_ARGS=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then

@@ -273,16 +273,43 @@ def resolve_live_stream_candidates(
     raise RuntimeError(f"yt-dlp returned no playable stream URL for {youtube_url}: {last_err}")
 
 
+def _ensure_tls_ca_env() -> None:
+    """Point OpenSSL/FFmpeg at certifi's CA bundle when system paths differ (e.g. manylinux wheels on Ubuntu)."""
+    if os.environ.get("SSL_CERT_FILE"):
+        return
+    for candidate in ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.isfile(candidate):
+            os.environ["SSL_CERT_FILE"] = candidate
+            return
+    try:
+        import certifi
+
+        ca_path = certifi.where()
+        if ca_path and os.path.isfile(ca_path):
+            os.environ["SSL_CERT_FILE"] = ca_path
+    except Exception:
+        pass
+
+
 def open_capture(candidates: List[Tuple[str, Dict[str, str]]]) -> cv2.VideoCapture:
     """Try opening ranked candidate stream URLs with OpenCV FFmpeg and minimal buffering."""
-    for stream_url, headers in candidates[:6]:
-        if headers and headers.get("User-Agent"):
-            os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = f"user_agent;{headers['User-Agent']}"
-        cap = cv2.VideoCapture(stream_url, cv2.CAP_FFMPEG)
-        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-        if cap.isOpened() and cap.grab():
-            return cap
-        cap.release()
+    _ensure_tls_ca_env()
+    for tls_verify in ("1", "0"):
+        for stream_url, headers in candidates[:6]:
+            opts: List[str] = []
+            if headers and headers.get("User-Agent"):
+                opts.append(f"user_agent;{headers['User-Agent']}")
+            if tls_verify == "0":
+                opts.append("tls_verify;0")
+            if opts:
+                os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = "|".join(opts)
+            else:
+                os.environ.pop("OPENCV_FFMPEG_CAPTURE_OPTIONS", None)
+            cap = cv2.VideoCapture(stream_url, cv2.CAP_FFMPEG)
+            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            if cap.isOpened() and cap.grab():
+                return cap
+            cap.release()
     raise RuntimeError("cv2.VideoCapture failed to open any resolved stream URL.")
 
 
