@@ -7,6 +7,7 @@ interface HistoryTableProps {
   snapshotVersion?: string;
   loading: boolean;
   onSelectCard: (draw: DrawRecord) => void;
+  initialGameFilter?: string;
 }
 
 interface HistoryApiResponse {
@@ -24,13 +25,19 @@ export function HistoryTable({
   snapshotVersion = "",
   loading,
   onSelectCard,
+  initialGameFilter = "ALL",
 }: HistoryTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [gameFilter, setGameFilter] = useState("ALL");
+  const [gameFilter, setGameFilter] = useState(initialGameFilter);
   const [currentPage, setCurrentPage] = useState(1);
   const [remoteData, setRemoteData] = useState<HistoryApiResponse | null>(null);
   const [remoteLoading, setRemoteLoading] = useState(false);
+
+  useEffect(() => {
+    setGameFilter(initialGameFilter);
+    setCurrentPage(1);
+  }, [initialGameFilter]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

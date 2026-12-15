@@ -32,7 +32,7 @@ export function SeoContentSection() {
             Today&apos;s PCSO Lotto Results &amp; Winning Numbers Guide
           </h2>
           <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-            Welcome to <strong>Lotto Result Today</strong> (lottoresulttoday.pages.dev), your fast and reliable source for checking the official{" "}
+            Welcome to <strong>Lotto Result Today</strong> (lottoresulttoday.online), your fast and reliable source for checking the official{" "}
             <strong>PCSO lotto result today</strong> across the Philippines. Whether you are searching for the{" "}
             <strong>2pm result today</strong>, <strong>5pm result today</strong>, or the evening{" "}
             <strong>9pm lotto result today</strong>, all winning combinations are organized clearly on one page so you can verify your ticket in seconds.

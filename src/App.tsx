@@ -1,60 +1,99 @@
 import { useCallback, useEffect, useState } from "react";
+import { ADSTERRA_ZONES, AdBanner, useIsDesktop } from "./components/AdSlot";
 import { CardModal } from "./components/CardModal";
 import { DrawBoard } from "./components/DrawBoard";
+import { GameSeoPage } from "./components/GameSeoPage";
 import { Header } from "./components/Header";
 import { HistoryTable } from "./components/HistoryTable";
 import { InfoPages } from "./components/InfoPages";
 import { NumberChecker } from "./components/NumberChecker";
 import { SeoContentSection } from "./components/SeoContentSection";
 import { DrawRecord, PageView, SnapshotPayload } from "./types/lotto";
+import { SeoRouteMeta, findSeoRouteByPath } from "./types/seoRoutes";
 
-function pageFromLocation(): PageView {
-  const path = window.location.pathname.replace(/\/+$/, "").toLowerCase();
-  if (path === "/about") return "about";
-  if (path === "/contact") return "contact";
-  if (path === "/privacy-policy" || path === "/privacy") return "privacy";
-  if (path === "/terms" || path === "/disclaimer") return "terms";
-
-  const cleanHash = window.location.hash.replace(/^#/, "").toLowerCase();
-  if (cleanHash === "about") return "about";
-  if (cleanHash === "contact") return "contact";
-  if (cleanHash === "privacy-policy" || cleanHash === "privacy") return "privacy";
-  if (cleanHash === "terms" || cleanHash === "disclaimer") return "terms";
-  return "home";
+interface RouteState {
+  page: PageView;
+  path: string;
+  seoRoute?: SeoRouteMeta;
 }
 
-const PAGE_SEO: Record<PageView, { title: string; path: string }> = {
+function routeFromLocation(): RouteState {
+  const path = window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  const matched = findSeoRouteByPath(path);
+  if (matched) {
+    return { page: matched.page, path: matched.path, seoRoute: matched };
+  }
+  if (path === "/about") return { page: "about", path: "/about" };
+  if (path === "/contact") return { page: "contact", path: "/contact" };
+  if (path === "/privacy-policy" || path === "/privacy") {
+    return { page: "privacy", path: "/privacy-policy" };
+  }
+  if (path === "/terms" || path === "/disclaimer") {
+    return { page: "terms", path: "/terms" };
+  }
+
+  const cleanHash = window.location.hash.replace(/^#/, "").toLowerCase();
+  if (cleanHash === "about") return { page: "about", path: "/about" };
+  if (cleanHash === "contact") return { page: "contact", path: "/contact" };
+  if (cleanHash === "privacy-policy" || cleanHash === "privacy") {
+    return { page: "privacy", path: "/privacy-policy" };
+  }
+  if (cleanHash === "terms" || cleanHash === "disclaimer") {
+    return { page: "terms", path: "/terms" };
+  }
+  return { page: "home", path: "/" };
+}
+
+const STATIC_PAGE_SEO: Record<
+  "home" | "about" | "contact" | "privacy" | "terms",
+  { title: string; description: string; path: string }
+> = {
   home: {
     title: "Lotto Result Today – PCSO Swertres, EZ2, 6/58, 6/55, 6/49 Live Results",
+    description:
+      "Check the latest lotto result today in the Philippines for 2PM, 5PM, and 9PM draws: Swertres 3D, EZ2 2D, 4D, 6D, 6/58, 6/55, 6/49, 6/45, and 6/42.",
     path: "/",
   },
   about: {
     title: "About Us – Lotto Result Today",
+    description:
+      "Learn about Lotto Result Today, our mission to publish accurate Philippine PCSO 2PM, 5PM, and 9PM draw results, and important verification notices.",
     path: "/about",
   },
   contact: {
     title: "Contact Us – Lotto Result Today",
+    description:
+      "Contact the Lotto Result Today editorial team for questions, draw corrections, or feedback.",
     path: "/contact",
   },
   privacy: {
     title: "Privacy Policy – Lotto Result Today",
+    description:
+      "Read the Privacy Policy for Lotto Result Today (https://lottoresulttoday.online).",
     path: "/privacy-policy",
   },
   terms: {
     title: "Terms of Use & Disclaimer – Lotto Result Today",
+    description:
+      "Terms of Use and PCSO verification disclaimer for Lotto Result Today.",
     path: "/terms",
   },
 };
 
 export default function App() {
-  const [activePage, setActivePage] = useState<PageView>(() =>
-    pageFromLocation()
+  const [routeState, setRouteState] = useState<RouteState>(() =>
+    routeFromLocation()
   );
   const [snapshot, setSnapshot] = useState<SnapshotPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedCardDraw, setSelectedCardDraw] = useState<DrawRecord | null>(null);
+  const isWideMobile = useIsDesktop(520);
+  const isTabletOrDesktop = useIsDesktop(768);
+  const isLargeDesktop = useIsDesktop(1024);
+
+  const activePage = routeState.page;
 
   const fetchResults = useCallback(async (manual = false) => {
     if (manual) {
@@ -86,19 +125,32 @@ export default function App() {
   }, [fetchResults]);
 
   useEffect(() => {
-    const seo = PAGE_SEO[activePage];
+    const seo = routeState.seoRoute
+      ? {
+          title: routeState.seoRoute.title,
+          description: routeState.seoRoute.description,
+          path: routeState.seoRoute.path,
+        }
+      : STATIC_PAGE_SEO[
+          activePage === "game" || activePage === "yesterday" ? "home" : activePage
+        ];
+
     document.title = seo.title;
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) {
+      descMeta.setAttribute("content", seo.description);
+    }
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
-      canonical.setAttribute("href", `https://lottoresulttoday.pages.dev${seo.path}`);
+      canonical.setAttribute("href", `https://lottoresulttoday.online${seo.path}`);
     }
-  }, [activePage]);
+  }, [activePage, routeState]);
 
   useEffect(() => {
     const onLocationChange = () => {
-      const next = pageFromLocation();
-      setActivePage(next);
-      if (next !== "home") {
+      const next = routeFromLocation();
+      setRouteState(next);
+      if (next.page !== "home") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
@@ -110,36 +162,53 @@ export default function App() {
     };
   }, []);
 
+  const handleNavigatePath = (targetPath: string) => {
+    const clean = targetPath.replace(/\/+$/, "").toLowerCase() || "/";
+    window.history.pushState(null, "", clean);
+    setRouteState(routeFromLocation());
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleNavigate = (page: PageView, anchor?: string) => {
-    setActivePage(page);
     if (page === "home") {
       if (anchor) {
         window.history.pushState(null, "", `/#${anchor}`);
+        setRouteState({ page: "home", path: "/" });
         setTimeout(() => {
           document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" });
         }, 50);
       } else {
-        window.history.pushState(null, "", "/");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        handleNavigatePath("/");
       }
       return;
     }
 
-    const pathMap: Record<Exclude<PageView, "home">, string> = {
+    if (page === "yesterday") {
+      handleNavigatePath("/lotto-result-yesterday");
+      return;
+    }
+
+    if (page === "game") {
+      handleNavigatePath("/");
+      return;
+    }
+
+    const pathMap: Record<"about" | "contact" | "privacy" | "terms", string> = {
       about: "/about",
       contact: "/contact",
       privacy: "/privacy-policy",
       terms: "/terms",
     };
-    window.history.pushState(null, "", pathMap[page]);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    handleNavigatePath(pathMap[page]);
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F7FB] text-slate-900">
       <Header
         activePage={activePage}
+        activePath={routeState.path}
         onNavigate={handleNavigate}
+        onNavigatePath={handleNavigatePath}
         onRefresh={() => void fetchResults(true)}
         isRefreshing={isRefreshing}
       />
@@ -160,9 +229,53 @@ export default function App() {
               recentDraws={snapshot?.recent_draws ?? []}
               loading={loading}
               onSelectCard={(draw) => setSelectedCardDraw(draw)}
+              onNavigatePath={handleNavigatePath}
+              heroAd={
+                isLargeDesktop ? (
+                  <AdBanner
+                    key="banner-300x250-hero"
+                    adKey={ADSTERRA_ZONES.RECT_300x250.adKey}
+                    width={ADSTERRA_ZONES.RECT_300x250.width}
+                    height={ADSTERRA_ZONES.RECT_300x250.height}
+                    scriptSrc={ADSTERRA_ZONES.RECT_300x250.scriptSrc}
+                    bare
+                  />
+                ) : undefined
+              }
             />
 
+            {isTabletOrDesktop ? (
+              <AdBanner
+                key="banner-728x90"
+                adKey={ADSTERRA_ZONES.LEADER_728x90.adKey}
+                width={ADSTERRA_ZONES.LEADER_728x90.width}
+                height={ADSTERRA_ZONES.LEADER_728x90.height}
+                scriptSrc={ADSTERRA_ZONES.LEADER_728x90.scriptSrc}
+                className="pt-2 pb-4"
+              />
+            ) : (
+              <AdBanner
+                key="banner-300x250-mobile"
+                adKey={ADSTERRA_ZONES.RECT_300x250.adKey}
+                width={ADSTERRA_ZONES.RECT_300x250.width}
+                height={ADSTERRA_ZONES.RECT_300x250.height}
+                scriptSrc={ADSTERRA_ZONES.RECT_300x250.scriptSrc}
+                className="pt-2 pb-4"
+              />
+            )}
+
             <NumberChecker latestByGame={snapshot?.latest_by_game ?? {}} />
+
+            {isWideMobile && (
+              <AdBanner
+                key="banner-468x60"
+                adKey={ADSTERRA_ZONES.BANNER_468x60.adKey}
+                width={ADSTERRA_ZONES.BANNER_468x60.width}
+                height={ADSTERRA_ZONES.BANNER_468x60.height}
+                scriptSrc={ADSTERRA_ZONES.BANNER_468x60.scriptSrc}
+                className="py-4"
+              />
+            )}
 
             <HistoryTable
               draws={snapshot?.recent_draws ?? []}
@@ -171,11 +284,39 @@ export default function App() {
               onSelectCard={(draw) => setSelectedCardDraw(draw)}
             />
 
+            {isTabletOrDesktop && !isLargeDesktop && (
+              <AdBanner
+                key="banner-300x250-tablet"
+                adKey={ADSTERRA_ZONES.RECT_300x250.adKey}
+                width={ADSTERRA_ZONES.RECT_300x250.width}
+                height={ADSTERRA_ZONES.RECT_300x250.height}
+                scriptSrc={ADSTERRA_ZONES.RECT_300x250.scriptSrc}
+                className="pb-6"
+              />
+            )}
+
             <SeoContentSection />
           </>
+        ) : routeState.seoRoute ? (
+          <GameSeoPage
+            route={routeState.seoRoute}
+            latestByGame={snapshot?.latest_by_game ?? {}}
+            recentDraws={snapshot?.recent_draws ?? []}
+            snapshotVersion={snapshot?.generated_at ?? ""}
+            loading={loading}
+            onSelectCard={(draw) => setSelectedCardDraw(draw)}
+            onNavigatePath={handleNavigatePath}
+          />
         ) : (
           <InfoPages
-            page={activePage}
+            page={
+              activePage === "about" ||
+              activePage === "contact" ||
+              activePage === "privacy" ||
+              activePage === "terms"
+                ? activePage
+                : "about"
+            }
             onBack={() => handleNavigate("home")}
             onNavigate={(p) => handleNavigate(p)}
           />
@@ -199,50 +340,50 @@ export default function App() {
               <ul className="mt-3 space-y-1.5 text-xs">
                 <li>
                   <a
-                    href="#today-results"
+                    href="/swertres-result-today"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigate("home", "today-results");
+                      handleNavigatePath("/swertres-result-today");
                     }}
                     className="hover:text-white hover:underline"
                   >
-                    Swertres 3D &amp; EZ2 2D Result Today
+                    Swertres 3D Result Today (2PM, 5PM, 9PM)
                   </a>
                 </li>
                 <li>
                   <a
-                    href="#today-results"
+                    href="/ez2-result-today"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigate("home", "today-results");
+                      handleNavigatePath("/ez2-result-today");
                     }}
                     className="hover:text-white hover:underline"
                   >
-                    6/58, 6/55, 6/49, 6/45 &amp; 6/42 Results
+                    EZ2 2D Result Today (2PM, 5PM, 9PM)
                   </a>
                 </li>
                 <li>
                   <a
-                    href="#draw-history"
+                    href="/lotto-result-yesterday"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigate("home", "draw-history");
+                      handleNavigatePath("/lotto-result-yesterday");
                     }}
                     className="hover:text-white hover:underline"
                   >
-                    Lotto Result Yesterday &amp; History
+                    Lotto Result Yesterday (All Draws)
                   </a>
                 </li>
                 <li>
                   <a
-                    href="#number-checker"
+                    href="/6-58-lotto-result"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigate("home", "number-checker");
+                      handleNavigatePath("/6-58-lotto-result");
                     }}
                     className="hover:text-white hover:underline"
                   >
-                    Lotto Winning Number Checker
+                    Ultra Lotto 6/58 &amp; Major Jackpots
                   </a>
                 </li>
               </ul>
@@ -306,7 +447,7 @@ export default function App() {
           </div>
 
           <div className="mt-8 border-t border-blue-900 pt-5 flex flex-col gap-2 text-xs text-blue-300 sm:flex-row sm:items-center sm:justify-between">
-            <span>&copy; {new Date().getFullYear()} Lotto Result Today (lottoresulttoday.pages.dev)</span>
+            <span>&copy; {new Date().getFullYear()} Lotto Result Today (lottoresulttoday.online)</span>
             <span>Independent informational site · Not affiliated with PCSO</span>
           </div>
         </div>

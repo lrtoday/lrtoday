@@ -41,7 +41,7 @@ export function InfoPages({ page, onBack, onNavigate }: InfoPagesProps) {
               About Lotto Result Today
             </h1>
             <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-              <strong>Lotto Result Today</strong> (https://lottoresulttoday.pages.dev) is an independent Philippine lottery information portal dedicated to publishing timely, easy-to-read draw summaries for all major PCSO games—including 3D Swertres, 2D EZ2, 4D Lotto, 6D Lotto, Lotto 6/42, Mega Lotto 6/45, Super Lotto 6/49, Grand Lotto 6/55, and Ultra Lotto 6/58.
+              <strong>Lotto Result Today</strong> (https://lottoresulttoday.online) is an independent Philippine lottery information portal dedicated to publishing timely, easy-to-read draw summaries for all major PCSO games—including 3D Swertres, 2D EZ2, 4D Lotto, 6D Lotto, Lotto 6/42, Mega Lotto 6/45, Super Lotto 6/49, Grand Lotto 6/55, and Ultra Lotto 6/58.
             </p>
             <h2 className="text-xl font-bold text-slate-900 pt-2">Our Mission</h2>
             <p className="text-sm md:text-base text-slate-600 leading-relaxed">
@@ -141,10 +141,10 @@ export function InfoPages({ page, onBack, onNavigate }: InfoPagesProps) {
               Privacy Policy
             </h1>
             <p className="text-xs text-slate-500">
-              Effective Date: December 2026 · Domain: https://lottoresulttoday.pages.dev
+              Effective Date: December 2026 · Domain: https://lottoresulttoday.online
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
-              At Lotto Result Today, accessible from https://lottoresulttoday.pages.dev, visitor privacy is a core priority. This Privacy Policy explains what information is collected and how it is used when you browse our website.
+              At Lotto Result Today, accessible from https://lottoresulttoday.online, visitor privacy is a core priority. This Privacy Policy explains what information is collected and how it is used when you browse our website.
             </p>
             <h2 className="text-lg font-bold text-slate-900 pt-2">Log Files &amp; Analytics</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -155,7 +155,7 @@ export function InfoPages({ page, onBack, onNavigate }: InfoPagesProps) {
               We use Google AdSense (including Google Auto Ads) to display advertisements that help keep this service free. Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to this website or other websites on the internet.
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to https://lottoresulttoday.pages.dev and/or other sites. Users may opt out of personalized advertising by visiting{" "}
+              Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to https://lottoresulttoday.online and/or other sites. Users may opt out of personalized advertising by visiting{" "}
               <a
                 href="https://www.google.com/settings/ads"
                 target="_blank"
@@ -191,7 +191,7 @@ export function InfoPages({ page, onBack, onNavigate }: InfoPagesProps) {
             </p>
             <h2 className="text-lg font-bold text-slate-900 pt-2">1. Informational Purpose Only</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              All lotto numbers, jackpot amounts, schedules, and draw summaries published on Lotto Result Today (https://lottoresulttoday.pages.dev) are provided strictly for general informational purposes. We do not sell lottery tickets, operate betting pools, or accept wagers of any kind.
+              All lotto numbers, jackpot amounts, schedules, and draw summaries published on Lotto Result Today (https://lottoresulttoday.online) are provided strictly for general informational purposes. We do not sell lottery tickets, operate betting pools, or accept wagers of any kind.
             </p>
             <h2 className="text-lg font-bold text-slate-900 pt-2">2. No Official PCSO Affiliation</h2>
             <p className="text-sm text-slate-600 leading-relaxed">

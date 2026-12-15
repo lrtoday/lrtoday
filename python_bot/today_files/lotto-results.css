@@ -1,0 +1,86 @@
+﻿#draw-result {
+    width: 100%;
+    height: 100%;
+    font-family: Calibri;
+}
+
+    #draw-result .draw-game {
+        align-items: center;
+        padding-top: 10px;
+        overflow: hidden;
+    }
+
+        #draw-result .draw-game div {
+            float: left;
+            text-align: center;
+        }
+
+        #draw-result .draw-game .game-logo {
+            width: 70px;
+        }
+
+        #draw-result .draw-game .draw-number {
+            border-radius: 50%;
+            background: -moz-radial-gradient(center, ellipse cover, rgba(255,255,255,1) 0%, rgba(240,185,5,1) 43%, rgba(196,151,4,1) 78%, rgba(255,197,5,1) 91%, rgba(255,197,5,1) 98%); /* ff3.6+ */
+            background: -webkit-gradient(radial, center center, 0px, center center, 100%, color-stop(0%, rgba(255,255,255,1)), color-stop(43%, rgba(240,185,5,1)), color-stop(78%, rgba(196,151,4,1)), color-stop(91%, rgba(255,197,5,1)), color-stop(98%, rgba(255,197,5,1))); /* safari4+,chrome */
+            background: -webkit-radial-gradient(center, ellipse cover, rgba(255,255,255,1) 0%, rgba(240,185,5,1) 43%, rgba(196,151,4,1) 78%, rgba(255,197,5,1) 91%, rgba(255,197,5,1) 98%); /* safari5.1+,chrome10+ */
+            background: -o-radial-gradient(center, ellipse cover, rgba(255,255,255,1) 0%, rgba(240,185,5,1) 43%, rgba(196,151,4,1) 78%, rgba(255,197,5,1) 91%, rgba(255,197,5,1) 98%); /* opera 11.10+ */
+            background: -ms-radial-gradient(center, ellipse cover, rgba(255,255,255,1) 0%, rgba(240,185,5,1) 43%, rgba(196,151,4,1) 78%, rgba(255,197,5,1) 91%, rgba(255,197,5,1) 98%); /* ie10+ */
+            background: radial-gradient(ellipse at center, rgba(255,255,255,1) 0%, rgba(240,185,5,1) 43%, rgba(196,151,4,1) 78%, rgba(255,197,5,1) 91%, rgba(255,197,5,1) 98%); /* w3c */
+            filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffffff', endColorstr='#FFC505',GradientType=1 ); /* ie6-9 */
+            padding-top: 3px;
+            margin-left: 5px;
+            height: 35px;
+            width: 35px;
+            box-shadow: 2px 2px #5C5B53;
+            font-family: Century;
+            font-weight: bolder;
+            font-size: 20px;
+            float: left;
+        }
+
+        #draw-result .draw-game .draw-details {
+            text-align: center;
+            line-height: 98%;
+            padding-left: 10px;
+        }
+
+            #draw-result .draw-game .draw-details .jackpot-date,
+            #draw-result .draw-game .draw-details .jackpot-amount,
+            #draw-result .draw-game .draw-details .jackpot-winner {
+                display: block;
+                color: #000;
+            }
+
+            #draw-result .draw-game .draw-details .jackpot-date {
+                color: #090;
+                font-size: 11px;
+            }
+
+            #draw-result .draw-game .draw-details .jackpot-amount {
+                color: #ff0000;
+                font-weight: bold;
+            }
+
+@media (max-width: 767px) {
+    #draw-result .draw-game {
+        float: none;
+        display: block;
+        margin-top: 5px;
+        margin-left: 10px;
+    }
+
+    #draw-result .draw-game .game-logo {
+        margin-left: 5px;
+    }
+
+        #draw-result .draw-game div {
+            clear: both;
+            margin-bottom: 5px;
+            display: inline-block;
+    }
+
+        #draw-result .draw-game .draw-details {
+            text-align: left;
+        }
+}

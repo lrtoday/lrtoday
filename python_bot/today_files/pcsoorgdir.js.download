@@ -1,0 +1,208 @@
+﻿let orgchartOC = [
+    { EmpName: "Judge Felix P. Reyes (Ret.)", Position: "Chairperson", Office: "", Row: "1", Picture: "FelixReyes(20250325)-withname.jpg" },
+];
+let orgchartOGM = [
+    { EmpName: "Melquiades A. Robles", Position: "General Manager", Office: "", Row: "1", Picture: "MelquiadesRobles(20261109).jpg" },
+    { EmpName: "Atty. John Derek N. Porciuncula", Position: "Manager", Office: "Internal Audit Services", Row: "2", Picture: "AttyPorciuncula.png" },
+    { EmpName: "Atty. Leah Christine F. Jimenez", Position: "Manager", Office: "Legal Department", Row: "2", Picture: "AttyLeahChristineJimenez.png" },
+    { EmpName: "Atty. Anna Liza P. Inciong", Position: "Manager", Office: "Corporate Planning Department", Row: "2", Picture: "AttyAnnaLizaInciong.png" },
+];
+let orgchartOBD = [
+    { EmpName: orgchartOC[0].EmpName, Position: orgchartOC[0].Position, Office: orgchartOC[0].Office, Row: "1", Picture: orgchartOC[0].Picture },
+    { EmpName: orgchartOGM[0].EmpName, Position: orgchartOGM[0].Position, Office: orgchartOGM[0].Office, Row: "2", Picture: orgchartOGM[0].Picture },
+    { EmpName: "Jennifer E. Liongson-Guevara", Position: "Member of the Board", Office: "", Row: "3", Picture: "DirJenniferGuevara.png" },
+    { EmpName: "Janet De Leon Mercado", Position: "Member of the Board", Office: "", Row: "3", Picture: "DirJanetMercado.png" },
+    { EmpName: "Imelda A. Papin", Position: "Member of the Board", Office: "", Row: "3", Picture: "DirImeldaPapin.png" },
+];
+let orgchartOBS = [
+    { EmpName: "Atty. Charles Frederick T. Co", Position: "Board Secretary", Office: "", Row: "1", Picture: "AttyCharlesFrederickCo.png" },
+];
+let orgchartAS = [
+    { EmpName: "Julieta F. Aseo", Position: "Assistant General Manager", Office: "Administrative Sector", Row: "1", Picture: "JulietaAseo.png" },
+    { EmpName: "Atty. Anamarie V. Gonzalez", Position: "Manager", Office: "Human Resources Department", Row: "2", Picture: "AttyAnamarieGonzalez.png" },
+    //{ EmpName: "Erly B. Estrella", Position: "Manager", Office: "Assets and Supply Management Department", Row: "2", Picture: "ErlyEstrella.png" },
+    { EmpName: "May V. Cerelles", Position: "Manager", Office: "Assets and Supply Management Department", Row: "2", Picture: "MayCerelles.png" },
+	{ EmpName: "Belen E. Baltazar", Position: "Manager", Office: "Treasury Department", Row: "2", Picture: "BelenBaltazar.png" },
+    { EmpName: "Agnes S. Ibera", Position: "Manager", Office: "General Services Department", Row: "2", Picture: "AgnesIbera.png" }
+];
+let orgchartBOS = [
+    { EmpName: "Remeliza Jovita M. Gabuyo", Position: "Assistant General Manager", Office: "Branch Operations Sector", Row: "1", Picture: "RemelizaGabuyo.png" },
+    { EmpName: "Josefina A. Sarsonas-Aguas", Position: "Deparment Manager", Office: "National Capital Region (NCR) Department", Row: "2", Picture: "JosefinaAguas.png" },
+    { EmpName: "Pierre Zenarosa Ferrer", Position: "Deparment Manager", Office: "Northern and Central Luzon (NCL) Department", Row: "2", Picture: "PierreFerrer.png" },
+    { EmpName: "Irma S. Guemo", Position: "Deparment Manager", Office: "Southern Tagalog and Bicol Region (STBR) Department", Row: "2", Picture: "IrmaGuemo.png" },
+    { EmpName: "Eufracio R. Fufugal", Position: "Deparment Manager", Office: "Visayas Department", Row: "2", Picture: "DM NCR Atty Fufugal.jpg" },
+    { EmpName: "Ellyn A. Ostan", Position: "Deparment Manager", Office: "Mindanao Department", Row: "2", Picture: "EllynOstan.png" },
+];
+let orgchartCS = [
+    { EmpName: "Atty. Lauro A. Patiag", Position: "Assistant General Manager", Office: "Charity Sector", Row: "1", Picture: "AttyLauroPatiag.png" },
+    { EmpName: "Orlando M. Malaca", Position: "Manager", Office: "Charity Assistance Department", Row: "2", Picture: "OrlandoMalaca.png" },
+    { EmpName: "Dra. Clarissa B. Ferrer", Position: "Manager", Office: "Medical Services Department", Row: "2", Picture: "DraClarissaFerrer.png" },
+];
+let orgchartGPDMS = [
+    { EmpName: "Atty. Lyssa Grace S. Pagano", Position: "Assistant General Manager", Office: "Gaming, Product Development and Marketing Sector", Row: "1", Picture: "AttyLyssaGracePagano2.png" },
+    { EmpName: "Laila D. Galang", Position: "Manager", Office: "Gaming Technology Department", Row: "2", Picture: "LailaGalang.png" },
+    { EmpName: "Demosthenes Delfin Magno", Position: "Manager", Office: "Product and Standard Development Department", Row: "2", Picture: "DemosthenesMagno.png" }    
+];
+let orgchartMSS = [
+    { EmpName: "Arnel N. Casas", Position: "Assistant General Manager", Office: "Management Services Sector", Row: "1", Picture: "ArnelCasas.png" },
+    { EmpName: "Ma. Cristina J. Gregorio", Position: "Manager", Office: "Accounting and Budget Department", Row: "2", Picture: "MaCristinaGregorio.png" },
+    { EmpName: "Ariel R. De Ocampo", Position: "OIC-Manager", Office: "Security Printing and Production Department", Row: "2", Picture: "ArielDeOcampo.png" },	
+	{ EmpName: "Frederick V. Magallon", Position: "OIC-Department Manager III", Office: "Information Technology Services Department", Row: "2", Picture: "DM ITSD Mr Magallon.jpg" }
+];
+let directoryMainOBD = [
+    { name: orgchartOC[0].EmpName, position: orgchartOC[0].Position, office: "Office of the Chairman", address: "<span class=\"pcso-add-sun-plaza\">4F</span>", landline: "(02) 8650-0071 | (02) 8661-5329", mobile: "", email: "fpreyes@pcso.gov.ph" },
+    { name: orgchartOGM[0].EmpName, position: orgchartOGM[0].Position, office: "Office of the General Manager", address: "<span class=\"pcso-add-sun-plaza\">4F</span>", landline: "(02) 8650-0104 | (02) 8650-0099 | (02) 8650-0083", mobile: "", email: "mel.robles@pcso.gov.ph" },
+    { name: orgchartOBD[2].EmpName, position: "Member, Board of Directors", office: "Office of the Board of Directors", address: "<span class=\"pcso-add-sun-plaza\">4F</span>", landline: "(02) 8584-3349", mobile: "", email: "jguevara@pcso.gov.ph" },
+    { name: orgchartOBD[3].EmpName, position: "Member, Board of Directors", office: "Office of the Board of Directors", address: "<span class=\"pcso-add-sun-plaza\">4F</span>", landline: "(02) 8650-0103", mobile: "", email: "jdlmercado@pcso.gov.ph" },
+    { name: orgchartOBD[4].EmpName, position: "Member, Board of Directors", office: "Office of the Board of Directors", address: "<span class=\"pcso-add-sun-plaza\">4F</span>", landline: "(02) 8570-7088", mobile: "", email: "directorpapin@pcso.gov.ph" },
+];
+let directoryMainOBS = [
+    { name: "Atty. Charles Frederick T. Co", position: "Board Secretary", office: "", address: "<span class=\"pcso-add-sun-plaza\">4F</span>", landline: "(02) 8650-0462", mobile: "", email: "cfco@pcso.gov.ph" }
+];
+let directoryMainEO = [
+    { name: directoryMainOBD[1].name, position: directoryMainOBD[1].position, office: directoryMainOBD[1].office, address: directoryMainOBD[1].address, landline: directoryMainOBD[1].landline, mobile: directoryMainOBD[1].mobile, email: directoryMainOBD[1].email },
+    { name: orgchartOGM[1].EmpName, position: orgchartOGM[1].Position, office: orgchartOGM[1].Office, address: "<span class=\"pcso-add-sun-plaza\">9F</span>", landline: "(02) 8706-3942", mobile: "", email: "jdporciuncula@pcso.gov.ph" },
+    { name: orgchartOGM[2].EmpName, position: orgchartOGM[2].Position, office: orgchartOGM[2].Office, address: "<span class=\"pcso-add-sun-plaza\">9F</span>", landline: "(02) 8706-4371 | (02) 8650-0089", mobile: "", email: "ljimenez@pcso.gov.ph" },
+    { name: orgchartOGM[3].EmpName, position: orgchartOGM[3].Position, office: orgchartOGM[3].Office, address: "<span class=\"pcso-add-sun-plaza\">10F</span>", landline: "(02) 8997-0245", mobile: "", email: "dmcpd@pcso.gov.ph | ainciong@pcso.gov.ph" },
+    { name: "Ral A. Lavin", position: "Division Chief", office: "Data Security Division", address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02)8650-0109", mobile: "", email: "rlavin@pcso.gov.ph" }
+];
+let directoryMainAS = [
+    { name: orgchartAS[0].EmpName, position: orgchartAS[0].Position, office: orgchartAS[0].Office, address: "<span class=\"pcso-add-sun-plaza\">10F</span>", landline: "(02) 8706-2638", mobile: "", email: "jaseo@pcso.gov.ph" },
+    { name: orgchartAS[1].EmpName, position: orgchartAS[1].Position, office: orgchartAS[1].Office, address: "<span class=\"pcso-add-sun-plaza\">10F</span>", landline: "(02) 8669-1026 | (02) 8706-4450", mobile: "", email: "agonzalez@pcso.gov.ph" },
+    { name: orgchartAS[2].EmpName, position: orgchartAS[2].Position, office: orgchartAS[2].Office, address: "<span class=\"pcso-add-sun-plaza\">2F</span>", landline: "(02) 8661-6895 | (02) 8706-3067", mobile: "", email: "mcerelles@pcso.gov.ph" },
+    { name: orgchartAS[3].EmpName, position: orgchartAS[3].Position, office: orgchartAS[3].Office, address: "<span class=\"pcso-add-sun-plaza\">2F</span>", landline: "(02) 8632-7919", mobile: "", email: "bbaltazar@pcso.gov.ph" },
+    { name: orgchartAS[4].EmpName, position: orgchartAS[4].Position, office: orgchartAS[4].Office, address: "<span class=\"pcso-add-sun-plaza\">11F</span>", landline: "(02) 8706-5711", mobile: "", email: "aibera@pcso.gov.ph" }
+];
+let directoryMainBOS = [
+    { name: orgchartBOS[0].EmpName, position: orgchartBOS[0].Position, office: orgchartBOS[0].Office, address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02) 8706-7571", mobile: "", email: "agmbos@pcso.gov.ph | oagmbos@pcso.gov.ph | rgabuyo@pcso.gov.ph" },
+    { name: orgchartBOS[1].EmpName, position: orgchartBOS[1].Position, office: orgchartBOS[1].Office, address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02) 8706-6692 | (02) 8661-1093", mobile: "", email: "ncr@pcso.gov.ph" },
+    { name: orgchartBOS[2].EmpName, position: orgchartBOS[2].Position, office: orgchartBOS[2].Office, address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02) 8706-2134", mobile: "", email: "ncl@pcso.gov.ph" },
+    { name: orgchartBOS[3].EmpName, position: orgchartBOS[3].Position, office: orgchartBOS[3].Office, address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02) 8706-7753", mobile: "", email: "stbr@pcso.gov.ph" },
+    { name: orgchartBOS[4].EmpName, position: orgchartBOS[4].Position, office: orgchartBOS[4].Office, address: "S. Osmeña St. North Reclamation Area, Cebu City", landline: "(032) 345-5903", mobile: "", email: "visayas@pcso.gov.ph" },
+    { name: orgchartBOS[5].EmpName, position: orgchartBOS[5].Position, office: orgchartBOS[5].Office, address: "Maharlika Center, J.P Cabagui Avenue, Davao City", landline: "(082) 282-0305", mobile: "", email: "mindanao@pcso.gov.ph" },
+    { name: "Micaela de Ocampo", position: "Division Chief", office: "Technical Evaluation and Monitoring Division", address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02) 8661-1093", mobile: "", email: "ncr@pcso.gov.ph" },
+    { name: "Maria Theresa R. Mejia", position: "OIC-Chief Accounts Management Specialist", office: "Accounts Management Division", address: "<span class=\"pcso-add-shaw-plaza\">2F</span>", landline: "(02) 8706-6692", mobile: "", email: "ncr@pcso.gov.ph" }
+];
+let directoryMainCS = [
+    { name: orgchartCS[0].EmpName, position: orgchartCS[0].Position, office: orgchartCS[0].Office, address: "<span class=\"pcso-add-conservatory\">3F</span>", landline: "(02) 8706-4628", mobile: "", email: "lpatiag@pcso.gov.ph" },
+    { name: orgchartCS[1].EmpName, position: orgchartCS[1].Position, office: orgchartCS[1].Office, address: "<span class=\"pcso-add-conservatory\">3F</span>", landline: "(02) 8426-3475 | (02) 8366-3328", mobile: "", email: "orly@pcso.gov.ph" },
+    { name: orgchartCS[2].EmpName, position: orgchartCS[2].Position, office: orgchartCS[2].Office, address: "<span class=\"pcso-add-conservatory\">GF and 2F</span>", landline: "(02) 8441-2065 | (02) 8441-2612", mobile: "", email: "cferrer@pcso.gov.ph" },
+];
+let directoryMainGPDMS = [
+    { name: orgchartGPDMS[0].EmpName, position: orgchartGPDMS[0].Position, office: orgchartGPDMS[0].Office, address: "<span class=\"pcso-add-conservatory\">2F</span>", landline: "(02) 8846-8766", mobile: "", email: "lgpagano@pcso.gov.ph" },
+    { name: orgchartGPDMS[1].EmpName, position: orgchartGPDMS[1].Position, office: orgchartGPDMS[1].Office, address: "<span class=\"pcso-add-conservatory\">2F</span>", landline: "(02) 8997-0246 | (02) 8655-1575", mobile: "", email: "ldgalang@pcso.gov.ph" },
+    { name: orgchartGPDMS[2].EmpName, position: orgchartGPDMS[2].Position, office: orgchartGPDMS[2].Office, address: "<span class=\"pcso-add-conservatory\">2F</span>", landline: "(02) 8656-2403 | (02) 8846-8764", mobile: "", email: "dmagno@pcso.gov.ph" }
+];
+let directoryMainMSS = [
+    { name: orgchartMSS[0].EmpName, position: orgchartMSS[0].Position, office: orgchartMSS[0].Office, address: "<span class=\"pcso-add-sun-plaza\">3F</span>", landline: "(02) 8846-8790", mobile: "", email: "acasas@pcso.gov.ph" },
+    { name: orgchartMSS[1].EmpName, position: orgchartMSS[1].Position, office: orgchartMSS[1].Office, address: "<span class=\"pcso-add-sun-plaza\">3F</span>", landline: "(02) 8997-0282 | (02) 8656-2404", mobile: "", email: "cgregorio@pcso.gov.ph" },
+    { name: orgchartMSS[2].EmpName, position: orgchartMSS[2].Position, office: orgchartMSS[2].Office, address: "<span class=\"pcso-add-conservatory\">3F</span>", landline: "(02) 8522-1187 | (02) 8521-6513", mobile: "", email: "adeocampo@pcso.gov.ph" },
+	{ name: orgchartMSS[3].EmpName, position: orgchartMSS[3].Position, office: orgchartMSS[3].Office, address: "<span class=\"pcso-add-conservatory\">3F</span>", landline: "(02) 8696-6954 | (02) 8846-8862", mobile: "", email: "fmagallon@pcso.gov.ph" }
+];
+let directoryMainOther = [
+    { office: "Office of the Resident Auditor (COMMISSION ON AUDIT)", address: "2F", landline: "(02)8997-0279", mobile: "", email: "coa_pcso@outlook.com" }
+];
+let directoryExtGPDMS = [
+    { name: orgchartMSS[2].EmpName, position: orgchartMSS[2].Position, office: orgchartMSS[2].Office, address: "<span class=\"pcso-add-san-marcelino\" />", landline: "(02) 8522-1187 | (02) 8521-6513", mobile: "", email: "adeocampo@pcso.gov.ph" },
+];
+
+let directoryNCL = [
+    { branches: "Office of the Department Manager", name: directoryMainBOS[2].name, position: directoryMainBOS[2].position, landline: directoryMainBOS[2].landline, mobile: directoryMainBOS[2].mobile, email: directoryMainBOS[2].email, address: directoryMainBOS[2].address }
+];
+let directoryNL = [
+    { branches: "Abra (C)", name: "Christopher L. Pacalso", position: "Concurrent Branch Head", landline: "(074) 617 1895", mobile: "", email: "abra@pcso.gov.ph", address: "Catipulacion Street, Calaba, Bangued, Abra" },
+    { branches: "Apayao (C)", name: "Jesusa S. Avena", position: "Branch Head", landline: "", mobile: "09068216327", email: "apayao@pcso.gov.ph", address: "Ground Floor, Precious Sarah Residences, San Isidro Sur, Luna, Apayao" },
+    { branches: "Benguet (A)", name: "Ernieli P. Dancel", position: "Branch Manager", landline: "(074) 309 8720", mobile: "09176788169", email: "benguet@pcso.gov.ph", address: "PPC Building, Post Office Loop, Salud-Mitra, Baguio City 2600" },
+    { branches: "Cagayan (A)", name: "Heherson B. Pambid", position: "Branch Manager", landline: "", mobile: "09176515111", email: "cagayanvalley@pcso.gov.ph", address: "Enrile Avenue, Carig Regional Center, Carig Sur, Tuguegarao City, Cagayan" },
+    { branches: "Ifugao (C)", name: "Romel B. Ramos", position: "OIC - Branch Head", landline: "", mobile: "09175197221", email: "ifugao@pcso.gov.ph", address: "Old RHU Building, Poblacion West, Lamut, Ifugao" },
+    { branches: "Ilocos Norte (B)", name: "Edith Romero", position: "OIC-Branch Head", landline: "(077)7846261", mobile: "", email: "ilocosnorte@pcso.gov.ph", address: "Ground Floor, Municipal Trial Court Building, Barangay 3 San Ildefonso, San Nicolas, Ilocos Norte 2901" },
+    { branches: "Ilocos Sur (C)", name: "Carmela D. Paler", position: "Acting Branch Head", landline: "", mobile: "09674574540", email: "ilocossur@pcso.gov.ph", address: "PCSO Building, Candon City Hall Compound, Barangay Calaoa-an,Candon City, Ilocos Sur " },
+    { branches: "Isabela (A)", name: "Jennifer C. Suñga", position: "Branch Manager", landline: "(078) 3071722 | (078) 2582403", mobile: "09066482030", email: "isabela@pcso.gov.ph", address: "Old RHU Building, Africano St., Cauayan City, Isabela" },
+    { branches: "Kalinga (C)", name: "Maria Cecillia R. Ladia", position: "Administrative Officer III / Branch Head", landline: "(074) 624 1378", mobile: "09178380906", email: "kalinga@pcso.gov.ph", address: "Ground Floor, Legislative Building, City Hall Compound, Dagupan Centro,  Tabuk City, Kalinga." },
+    { branches: "La Union (B)", name: "Lalaine F. Martos", position: "Concurrent Branch Head", landline: "", mobile: "09273958698 / 09638036327", email: "launion@pcso.gov.ph", address: "PCSO La Union Bldg., Sub-Regional Government Center, Aguila Road, City of San Fernando, La Union" },
+    { branches: "Mountain Province (C)", name: "Evelio Andy S. Timario", position: "Administrative Officer III / Branch Head", landline: "", mobile: "09074002768", email: "mountainprovince@pcso.gov.ph", address: "Sitio Bilibid Calutitt, Bontoc, Mountain Province" },
+    { branches: "Pangasinan (A)", name: "Christopher L. Pacalso", position: "Branch Manager", landline: "075-615-2595", mobile: "", email: "pangasinan@pcso.gov.ph", address: "National Government Office, Casiano Jimenez St., Barangay Poblacion, Lingayen, Pangasinan" }
+];
+let directoryCL = [
+    { branches: "Aurora (C)", name: "Catherine D. Valerio", position: "Administrative Officer III / Branch Head", landline: "(042) 724 3501", mobile: "09224474222", email: "aurora@pcso.gov.ph", address: "Old Hospital Building, San Luis St., Brgy. 5, Baler, Aurora" },
+    { branches: "Bataan (A)", name: "Erlinda T. Yano", position: "Branch Manager", landline: "(047) 240-4144", mobile: "09184174255 | 09301439057", email: "bataan@pcso.gov.ph", address: "Provincial Capitol Compound, San Jose, Balanga City, Bataan" },  // as of May 5, 2021 request by BM Yano of Bataan
+    { branches: "Bulacan (A)", name: "Rolando B. Bugnot, Jr.", position: "OIC-Branch Manager", landline: "(044) 8135193", mobile: "09675615218", email: "bulacan@pcso.gov.ph", address: "Provincial Capitol Compound, Malolos City, Bulacan" },
+    { branches: "Nueva Ecija (A)", name: "Lalaine F. Martos", position: "Branch Manager", landline: "(044) 311-2237", mobile: "09282205654", email: "nuevaecija@pcso.gov.ph", address: "Old Capitol Compound, Burgos St., Cabanatuan City, Nueva Ecija" },
+    { branches: "Nueva Vizcaya (B)", name: "Zenaida T. Domingo", position: "OIC - Branch Head", landline: "(078) 392-1649", mobile: "0966 644 6918", email: "nuevavizcaya@pcso.gov.ph", address: "Rotary Building Bintawan Road, Poblacion South, Solano, Nueva Vizcaya" },
+    { branches: "Pampanga (A)", name: "Roselyn B. De Castro", position: "OIC - Branch Manager", landline: "", mobile: "09084515355", email: "pampanga@pcso.gov.ph", address: "Diosdado Macapagal Government Center, Maimpis, City of San Fernando, Pampanga" },
+    { branches: "Quirino (C)", name: "Byron Joseph B. Bumanglag", position: "Branch Head", landline: "", mobile: "09757252873", email: "quirino@pcso.gov.ph", address: "1st Floor Commercial Building, Capitol Grounds, Brgy. San Marcos, Cabarroguis, Quirino" },
+    { branches: "Tarlac (A)", name: "Caroline Y. Zablan", position: "Branch Manager", landline: "(045) 9345595", mobile: "09814631235", email: "tarlac@pcso.gov.ph", address: "Marcos Type Building, Hospital Drive, San Vicente, Tarlac City, Tarlac" },
+    { branches: "Zambales (A)", name: "Damarie A. Morales", position: "Branch Manager", landline: "(047) 222-0797", mobile: "09236767485", email: "zambales@pcso.gov.ph", address: "2nd Floor Pag-asa Market and  Mall, Pag-asa,2200 City of Olongapo, Zambales" }
+];
+let directorySTBR = [
+    { branches: "Office of the Department Manager", name: directoryMainBOS[3].name, position: directoryMainBOS[3].position, landline: directoryMainBOS[3].landline, mobile: directoryMainBOS[3].mobile, email: directoryMainBOS[3].email, address: directoryMainBOS[3].address }
+];
+let directoryST = [
+    { branches: "Batangas (A)", name: "Brenda De Guzman", position: "OIC-Branch Manager", landline: "", mobile: "'0917-807-7115", email: "batangas@pcso.gov.ph", address: "Interior B, Morada Avenue, Brgy I, Poblacion, Lipa City Batangas" },
+    { branches: "Cavite (A)", name: "Engr. Victor D. Amutan Jr.", position: "Branch Manager", landline: "(046)-417-9225", mobile: "", email: "cavite@pcso.gov.ph", address: "PCSO Cavite Building, Blk B Lot 6, Progressive Village, Molino Road, Molino II, Bacoor City, Cavite" },
+    //{ branches: "Cavite (A)", name: "Victor D. Amutan", position: "Branch Manager", landline: "", mobile: "09237278522", email: "cavite@pcso.gov.ph", address: "PCSO Cavite Building, Blk B Lot 6, Progressive Village, Molino Road, Molino II, Bacoor City, Cavite" },
+    { branches: "Laguna (A)", name: "Mark Joseph B. Bulawit", position: "OIC-Branch Manager", landline: "513-5252 (loc 049)", mobile: "0939-296-7043", email: "laguna@pcso.gov.ph", address: "Eastgate Alonte Sports Arena  Brgy. Zapote Biñan  City   Laguna 4024" },
+    { branches: "Marinduque (B)", name: "John Bernard C. Luna", position: " Financial and Management Officer I", landline: "", mobile: "0917-559-2076", email: "marinduque@pcso.gov.ph", address: "New Administrative Building Capitol Compound Barangay Santol, Boac, Marinduque" },
+    { branches: "Occidental Mindoro (C)", name: "Ma. Elizabeth C. Alasaas", position: "Administrative Officer III/Branch Head", landline: "", mobile: "0968-853-0027", email: "occidentalmindoro@pcso.gov.ph", address: "National Road, Brgy. Central, San Jose Occidental Mindoro" },
+    { branches: "Oriental Mindoro (A)", name: "Augusto B. Tordillos", position: "Branch Manager", landline: "", mobile: "09686303053", email: "orientalmindoro@pcso.gov.ph", address: "Centro ng Kabataan Compound, Brgy. Sta. Isabel, Calapan City, Oriental Mindoro" },
+    { branches: "Palawan (A)", name: "Rolando G. Batislaong Jr.", position: "Branch Manager", landline: "", mobile: "'0947-318-1296", email: "palawan@pcso.gov.ph", address: "2nd Floor, Edward S. Hagedorn Coliseum, Brgy San Pedro, Puerto Princesa City, Palawan" },
+    { branches: "Quezon (A)", name: "Maricris P. Villapando", position: "Branch Manager", landline: "", mobile: "0977-832-3217", email: "quezon@pcso.gov.ph", address: "Provincial Capitol Compound, Belen Drive Brgy. 10, Lucena City, Quezon" },
+    { branches: "Rizal (A)", name: "Danica Caissa Bonggon", position: "Branch Manager", landline: "", mobile: "0961-404-1962", email: "rizal@pcso.gov.ph", address: "Ground Floor Rizal Provincial Capitol Annex Bldg. Ynares Center Complex San Roque, City of Antipolo Rizal" },    
+    { branches: "Romblon (C)", name: "Kristy B. Fetalver", position: "Administrative Officer III", landline: "", mobile: "0969-524-2744 / 09190004613", email: "romblon@pcso.gov.ph", address: "2nd Floor, Bldg. 1, RPH, Brgy. Liwanag, Odiongan, Romblon" },
+];
+let directoryBR = [
+    { branches: "Albay (A)", name: "Nelly B. Loyola", position: "Branch Manager", landline: "", mobile: "09205144376", email: "albay@pcso.gov.ph", address: "G/F Capitol Annex Bldg. Old Albay District, Legaspi City, Albay" },
+    { branches: "Camarines Norte (B)", name: "Jobet Z. Ramos", position: "Financial and Management Officer I", landline: "", mobile: "09209278225", email: "camnorte@pcso.gov.ph", address: "Provincial Capitol Compound, F. Pimentel Ave, Brgy III, Daet , Camarines Norte" },
+    { branches: "Camarines Sur (A)", name: "Rolly Fernandez", position: "Branch Manager", landline: "0927-871-5790", mobile: "", email: "camsur@pcso.gov.ph", address: "Jesse M. Robredo Coliseum, Naga City, Camarines Sur" },
+    { branches: "Catanduanes (C)", name: "Janissa Binalingbing", position: "OIC Administrative Officer III", landline: "", mobile: "0920-370-4820", email: "catanduanes@pcso.gov.ph", address: "Eastern Bicol Medical Center, San Isidro Village, Virac, Catanduanes" },
+    { branches: "Masbate (C)", name: "Margie A. Pecson", position: "Administrative Officer III", landline: "", mobile: "09129165015", email: "masbate@pcso.gov.ph", address: "PHO Compound Municipal Road Barangay Kalipay, City of Masbate, Masbate" },
+    { branches: "Sorsogon (B)", name: "Arjon H. Noga", position: "Financial and Management Officer I", landline: "", mobile: "0946-301-9530", email: "sorsogon@pcso.gov.ph", address: "Sorsogon National Government Agency,  Provincial Capitol Compound , Barangay Burabod, Sorsogon City, Sorsogon" }
+];
+let directoryVD = [
+    { branches: "Office of the Department Manager", name: directoryMainBOS[4].name, position: directoryMainBOS[4].position, landline: directoryMainBOS[4].landline, mobile: directoryMainBOS[4].mobile, email: directoryMainBOS[4].email, address: directoryMainBOS[4].address }
+];
+let directoryV = [
+    { branches: "Aklan (B)", name: "Meghan U. Chavez", position: "OIC-Financial Management Officer I (Cashier III)", landline: "(036) 5003078", mobile: "09502758331", email: "aklan@pcso.gov.ph", address: "Lot 8 Blk 3, Capitol Subdivision Estancia, Kalibo Aklan 5600" },
+    { branches: "Antique (B)", name: "William Centina Jr.", position: "Financial Management Officer I", landline: "", mobile: "09178514712", email: "antique@pcso.gov.ph", address: "2nd Floor, R.H.U. Bldg., Funda-Dalipe, San Jose, Antique 5700" },
+    { branches: "Biliran (B)", name: "Gypsy Yu", position: "Financial Management Officer I", landline: "", mobile: "09053260981", email: "biliran@pcso.gov.ph", address: "Capitol Compound, Barangay Calumpang, Naval, Biliran" },
+    { branches: "Bohol (A)", name: "Algy Romy Castañeda", position: "OIC-Branch Manager", landline: "(038) 4173694", mobile: "09209059004", email: "bohol@pcso.gov.ph", address: "Capitol Compound, C. Marapao Street, Tagbilaran City, Bohol 6300" },
+    { branches: "Capiz (B)", name: "Rogelio Tubongbanua Jr.", position: "Financial Management Officer I", landline: "(036) 6516941 | (036) 6202194", mobile: "09178377959", email: "capiz@pcso.gov.ph", address: "Ground Floor Capiz Provincial Capitol, Magallanes St., Poblacion III, Roxas City, Capiz 5800" },
+    { branches: "Cebu (A)", name: "Glen Jesus Rada", position: "Branch Manager", landline: "032-2547079 | 032-3454730", mobile: "", email: "cebu@pcso.gov.ph", address: "Phil. Charity Sweepstakes Office Bldg., Sergio Osmeña St., NRA, Carreta, Cebu City, Cebu 6000" },
+    { branches: "Eastern Samar (C)", name: "Anania P. Erroba", position: "Administrative Officer III", landline: "(055) 560-9042 | (055) 855-6482", mobile: "09177070240", email: "easternsamar@pcso.gov.ph", address: "Ground Floor Eastwing, Provincial Legislative Bldg., Brgy. Alangalag, Borongan City, Eastern Samar 6800" },
+    { branches: "Guimaras (C)", name: " Mitchell Soluren", position: "Administrative Officer III", landline: "(033) 322-3137", mobile: "09989985070", email: "guimaras@pcso.gov.ph", address: "Provincial Canteen, Brgy. San Miguel, Jordan, Guimaras 5045" },
+    { branches: "Iloilo (A)", name: "Glenn Hiponia", position: "Branch Manager", landline: "(033) 3276871", mobile: "09190656082", email: "iloilo@pcso.gov.ph", address: "Iloilo Sports Complex, Magsaysay Village, La Paz, Iloilo City 5000" },
+    { branches: "Leyte (A)", name: "Genciano Creer", position: "Branch Manager", landline: "(053) 8321371", mobile: "09974338885", email: "leyte@pcso.gov.ph", address: "PSWDO Bldg., Justice Romualdez St., Brgy. 6, Tacloban City, Leyte 6500" },
+    { branches: "Negros Occidental (A)", name: "Belena Alvarez", position: "Branch Manager", landline: "(034) 435-1883", mobile: "09209031207", email: "negrosoccidental@pcso.gov.ph", address: "Natalio G. Velez Sports Sports and Cultural Center, Brgy.V, Bonifacio St., Silay City, Negros Occidental 6116" },
+    { branches: "Negros Oriental (A)", name: "Jose Manuel Villagracia", position: "Branch Manager", landline: "(035) 421-0861 ", mobile: "09971013107", email: "negrosoriental@pcso.gov.ph", address: "Perdices Sports Complex Aldecoa St., Capitol Area, Daro, Dumaguete City, Negros Oriental 6200" },
+    { branches: "Northern Samar (B)", name: "Lester Trongcoso", position: "Financial Management Officer I ", landline: "(055) 500-9644", mobile: "09173211846", email: "northernsamar@pcso.gov.ph", address: "PCSO Bldg., Purok 1, Brgy. Dalakit, Catarman, Northern Samar 6400" },
+    { branches: "Siquijor (C)", name: "Melvy Trumata", position: "OIC Administrative Officer III (Cashier II)", landline: "(035) 480-0234", mobile: "09094046856", email: "siquijor@pcso.gov.ph", address: "Provincial Capitol Building, Pulanyuta, Siquijor 6225" },
+    { branches: "Southern Leyte (B)", name: "Gypsy Yu", position: "Financial Management Officer I (Biliran); OIC/Interim Branch Head-Southern Leyte", landline: "(053) 862-0026", mobile: "09053260891", email: "southernleyte@pcso.gov.ph | pcsosouthernleyte16@gmail.com", address: "City Wharf Bldg., S. Demeterio St., Abgao, Maasin City, Southern Leyte 6600" },
+    { branches: "Western Samar (A)", name: "Lester Trongcoso", position: "Concurrent Branch Manager", landline: "(055) 2091574", mobile: "09173211846", email: "westernsamar@pcso.gov.ph", address: "Calbayog Convention Center, Brgy. Capoocan, Calbayog City, Samar (Western Samar) 6710" }
+];
+let directoryMD = [
+    { branches: "Office of the Department Manager", name: directoryMainBOS[5].name, position: directoryMainBOS[5].position, landline: directoryMainBOS[5].landline, mobile: directoryMainBOS[5].mobile, email: directoryMainBOS[5].email, address: directoryMainBOS[5].address }
+];
+let directoryM = [
+    { branches: "Agusan del Norte (A)", name: "Divina M. Salvacion", position: "Acting Branch Manager", landline: "", mobile: "0961-456-7676", email: "dsalvacion@pcso.gov.ph", address: "Basement Floor, Butuan City Hall Building, Jose P.Rosales Avenue, Barangay Doongan 8600 Butuan City, Agusan del Norte" },
+    { branches: "Agusan del Sur (C)", name: "Ghina A. Jala", position: "Acting Branch Head", landline: "", mobile: "0917-703-7930", email: "agusandelsur@pcso.gov.ph", address: "Capitol Compound, Barangay Patin-y, Prosperidad, Agusan del Sur 8500" },
+    { branches: "Bukidnon (A)", name: "Cedrick L. Recamara", position: "Branch Manager", landline: "", mobile: "0960-9009265", email: "bukidnon@pcso.gov.ph", address: "Provincial Capitol Compound, Barangay 6, Malaybalay City Bukidnon 8700" },
+    { branches: "Davao de Oro (C)", name: "Virgilio Enrique E. Abanilla", position: "Acting Branch Head / Concurrent Acting Branch Head", landline: "", mobile: "09279253552", email: "kgranada@pcso.gov.ph", address: "2nd Floor Provincial Capitol Bldg., Cabidianan, Nabunturan, Davao De Oro" },
+    { branches: "Davao del Norte (B)", name: "Virgilio Enrique E. Abanilla", position: "Acting Branch Head / Concurrent Acting Branch Head", landline: "", mobile: "09279253552", email: "veabanilla@pcso.gov.ph", address: "Government Center, Brgy. Mankilam, Tagum City, Davao Del Norte" },
+    { branches: "Davao del Sur (A)", name: "Matias S. Ponlawon Jr.", position: "Branch Manager", landline: "", mobile: "0922-861-1103", email: "mponlawon@pcso.gov.ph", address: "G/F Maharlika Bldg., JP Cabaguio Ave., Davao City" },
+    { branches: "Davao Oriental (C)", name: "John Y. Sison", position: "Administrative Officer III", landline: "", mobile: "09177198302", email: "jsison@pcso.gov.ph", address: "Department of Agriculture Regional Office, Matiao, Mati City" },
+    { branches: "Dinagat Islands (C)", name: "Constancio Cempron Jr.", position: "Administrative Officer III", landline: "", mobile: "'09517601858", email: "ccempron@pcso.gov.ph", address: "Provincial Capitol Compound, Brgy. Cuarinta, San Jose, Dinagat Islands" },
+    { branches: "Lanao del Norte (B)", name: "Chilbeth Jean B. Saya-ang", position: "Accountant IV", landline: "0633023517", mobile: "0916-578-9393", email: "chilbeth@pcso.gov.ph", address: "Purok 5-A Economic Center, Linamon, Lanao del Norte" },
+    { branches: "Misamis Occidental (B)", name: "Labuntog, Quintos Larrah Q.", position: "Social Welfare Officer II", landline: "", mobile: "0917-887-0379", email: "qllabuntog@pcso.gov.ph", address: "Purok 1 IBJT, Carangan, Ozamiz City, Misamis Occidental" },
+    { branches: "Misamis Oriental (A)", name: "Jaranilla, Maricon L.", position: "Branch Manager", landline: "", mobile: "0997-9457436", email: "misamisoriental@pcso.gov.ph", address: "ABAP Building, Corrales Avenue corner Mabulay Street, Cagayan de Oro City" },
+    { branches: "North Cotabato (B)", name: "Tan, Mark A.", position: "Financial & Management Officer I", landline: "", mobile: "09171830575", email: "mtan@pcso.gov.ph", address: "Provincial Capitol Compound, Amas, Kidapawan City, North Cotabato" },
+    { branches: "Sarangani (C)", name: "Misael A. Hamak", position: "Concurrent Acting Branch Head", landline: "", mobile: "09177120002", email: "sarangani@pcso.gov.ph", address: "Back of Alabel Birthing Home, Municipal Cultural Center Compound, Brgy. Poblacion, Alabel, Sarangani Province" },
+    { branches: "South Cotabato (A)", name: "Hamak, Misael A.", position: "Branch Manager", landline: "", mobile: "9177120002", email: "southcotabato@pcso.gov.ph", address: "Dr. Jorge Royce Hospital Compound, E. Fernandez st., Lagoa, General Santos City"},
+    { branches: "Sultan Kudarat (C)", name: "Kenny B. Granada", position: "Concurrent Acting Branch Head", landline: "", mobile: "09173061083", email: "sultankudarat@pcso.gov.ph", address: "CDRRM Bldg., Bonifacio Street, City Hall Compound, Poblacion 9800 City of Tacurong, Sultan Kudarat" },
+    //{ branches: "Surigao del Norte (B)", name: "Eric B. Napil", position: "OIC-Branch Head", landline: "(086) 8261848 | (086) 8261849", mobile: "09980963528", email: "surigaodelnorte@pcso.gov.ph | enapil@pcso.gov.ph", address: "Door 8, Provincial Sports Complex, Rizal St., Brgy. Washington, Surigao City, Surigao del Norte" },
+	{ branches: "Surigao del Norte (B)", name: "Eric B. Napil", position: "Financial & Management Officer I", landline: "", mobile: "09980963528", email: "surigaodelnorte@pcso.gov.ph", address: "Door 8, Provincial Sports Complex, Rizal St., Surigao City, Surigao del Norte" },
+    { branches: "Surigao del Sur (C)", name: "Sonia Eliza N. Alauya", position: "Admin. Officer V", landline: "", mobile: "09625873602", email: "surigaodelsur@pcso.gov.ph", address: "Bislig City Skills Training Center National Highway, Poblacion, Bislig City, Surigao del Sur" },
+    //{ branches: "Zamboanga del Norte (B)", name: "Walter C. Serrano", position: "OIC-Branch Head", landline: "(065) 908 1565", mobile: "09175412142", email: "zambodelnorte@pcso.gov.ph | wserrano@pcso.gov.ph", address: "Old Provincial Hospital Bldg., PDRRMO Compound, Brgy. Biasong, Dipolog City" },
+    { branches: "Zamboanga del Norte (B)", name: "Redillas, Jonathan A.", position: "Financial & Management Officer I", landline: "", mobile: "(0917) 325 2756", email: "jredillas@pcso.gov.ph", address: "2nd floor, Zamboanga Del Norte Convention & Sports Center, Estaka, Dipolog City, Zamboanga Del Norte" },
+    { branches: "Zamboanga del Sur (A)", name: "Pilarcita C. Florentes", position: "Branch Manager", landline: "", mobile: "09778407646", email: "zambodelsur@pcso.gov.ph", address: "Groud Floor, CHRMO Bldg., Villalobos St., Zone IV, Zamboanga City 7000" },
+    { branches: "Zamboanga Sibugay (B)", name: "Latifa B. Tandih", position: "Financial & Management Officer I", landline: "", mobile: "0917-702-1061", email: "ltandih@pcso.gov.ph", address: "Purok Petrotex, Poblacion, Ipil, Zamboanga Sibugay" }
+];

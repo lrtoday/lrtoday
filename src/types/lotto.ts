@@ -11,7 +11,14 @@ export type GameCode =
   | "6/55"
   | "6/58";
 
-export type PageView = "home" | "about" | "contact" | "privacy" | "terms";
+export type PageView =
+  | "home"
+  | "yesterday"
+  | "game"
+  | "about"
+  | "contact"
+  | "privacy"
+  | "terms";
 
 export interface DrawRecord {
   id?: number;

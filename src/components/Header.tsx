@@ -3,20 +3,32 @@ import { PageView } from "../types/lotto";
 
 interface HeaderProps {
   activePage: PageView;
+  activePath?: string;
   onNavigate: (page: PageView, anchor?: string) => void;
+  onNavigatePath?: (path: string) => void;
   onRefresh: () => void;
   isRefreshing: boolean;
 }
 
 export function Header({
   activePage,
+  activePath = "/",
   onNavigate,
+  onNavigatePath,
   onRefresh,
   isRefreshing,
 }: HeaderProps) {
+  const goPath = (path: string) => {
+    if (onNavigatePath) {
+      onNavigatePath(path);
+    } else {
+      onNavigate("home");
+    }
+  };
+
   return (
     <header className="sticky top-0 z-30 border-b border-blue-900/20 bg-[#0038A8] text-white shadow-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-3.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3.5">
         <a
           href="/"
           onClick={(e) => {
@@ -28,18 +40,54 @@ export function Header({
           Lotto Result Today
         </a>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-blue-100">
+        <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-blue-100">
           <a
-            href="/#today-results"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate("home", "today-results");
+              onNavigate("home");
             }}
             className={`hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              activePage === "home" ? "text-white font-semibold" : ""
+              activePage === "home" ? "text-[#FCD116] font-semibold" : ""
             }`}
           >
             Today&apos;s Results
+          </a>
+          <a
+            href="/swertres-result-today"
+            onClick={(e) => {
+              e.preventDefault();
+              goPath("/swertres-result-today");
+            }}
+            className={`hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
+              activePath === "/swertres-result-today" ? "text-[#FCD116] font-semibold" : ""
+            }`}
+          >
+            Swertres 3D
+          </a>
+          <a
+            href="/ez2-result-today"
+            onClick={(e) => {
+              e.preventDefault();
+              goPath("/ez2-result-today");
+            }}
+            className={`hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
+              activePath === "/ez2-result-today" ? "text-[#FCD116] font-semibold" : ""
+            }`}
+          >
+            EZ2 2D
+          </a>
+          <a
+            href="/lotto-result-yesterday"
+            onClick={(e) => {
+              e.preventDefault();
+              goPath("/lotto-result-yesterday");
+            }}
+            className={`hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
+              activePage === "yesterday" ? "text-[#FCD116] font-semibold" : ""
+            }`}
+          >
+            Yesterday
           </a>
           <a
             href="/#number-checker"
@@ -49,27 +97,7 @@ export function Header({
             }}
             className="hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Number Checker
-          </a>
-          <a
-            href="/#draw-history"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("home", "draw-history");
-            }}
-            className="hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Result History
-          </a>
-          <a
-            href="/#draw-guide"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("home", "draw-guide");
-            }}
-            className="hover:text-[#FCD116] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Draw Schedule
+            Checker
           </a>
           <a
             href="/about"

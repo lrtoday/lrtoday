@@ -7,4 +7,4 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://lottoresulttoday.pages.dev/sitemap.xml
+Sitemap: https://lottoresulttoday.online/sitemap.xml

@@ -1,0 +1,104 @@
+﻿
+// Dynamic height for IFRAME element
+function autoResizeIFrame(id) {
+    var newheight;
+    var newwidth;
+
+    if (document.getElementById) {
+        newheight = document.getElementById(id).contentWindow.document.body.scrollHeight;
+        newwidth = document.getElementById(id).contentWindow.document.body.scrollWidth;
+    }
+
+    document.getElementById(id).height = (newheight) + "px";
+    document.getElementById(id).width = (newwidth) + "px";
+}
+
+function showGadActivities() {
+    var activityyear_curr = "";
+    var htmlstr = "<li>";
+    const ulids = [];
+
+    gadactivities.forEach(function (item, index) {
+        var activityyear = item.ActivityDate.slice(-4);
+        var activitylink = (item.ArticleNumber == "") ? ("/pcsofiles/GAD/GAD Activities/" + item.Link) : ("https://www.pcso.gov.ph/ReadPost.aspx?read=" + item.ArticleNumber);
+        var ulid = "";
+
+        if (activityyear_curr == "") {
+            activityyear_curr = activityyear;
+            ulid = "activities" + activityyear;
+            ulids.push(ulid);
+            htmlstr += activityyear + "<ul id=\"" + ulid + "\">";
+        }
+        if (activityyear_curr != activityyear) {
+            activityyear_curr = activityyear;
+            ulid = "activities" + activityyear;
+            ulids.push(ulid);
+            htmlstr += "</ul></li><li>" + activityyear + "<ul id=\"" + ulid + "\">";
+        }
+
+        if (item.DateRemoved == "") { //check if item not removed
+            htmlstr += "<li><a target=\"_blank\" href=\"" + activitylink + "\">";
+            htmlstr += item.ActivityTitle + " (" + item.ActivityDate + ")";
+            if (item.Remarks != "") htmlstr += " - " + item.Remarks;
+            htmlstr += "</a></li>";
+        }
+    });
+    htmlstr += "</ul></li>";
+
+    document.getElementById("ListOfActivities").innerHTML = htmlstr;
+
+    ulids.forEach(function (item, index) { sortGadActivitiesList(item); });
+}
+
+function showGadActivities2() {
+    var activityyear_curr = "";
+    var htmlnavtabs = "";
+    var htmlnavtabcontent = "";
+    const ulids = [];
+
+    gadactivities.forEach(function (item, index) {
+        var activityyear = item.ActivityDate.slice(-4);
+        var activitylink = (item.ArticleNumber == "") ? ("/pcsofiles/GAD/GAD Activities/" + item.Link) : ("https://www.pcso.gov.ph/ReadPost.aspx?read=" + item.ArticleNumber);
+        var tabpaneid = "";
+        var ulid = "";
+
+        if (activityyear_curr == "") {
+            activityyear_curr = activityyear;
+            tabpaneid = `activities${activityyear}`;
+            ulid = `actlist${activityyear}`;
+            ulids.push(ulid);
+            htmlnavtabs += `<li class="active"><a data-toggle="tab" href="#${tabpaneid}">${activityyear_curr}</a></li>`;
+            htmlnavtabcontent += `<div id="${tabpaneid}" class="tab-pane active"><ul id="${ulid}">`;
+        }
+        if (activityyear_curr != activityyear) {
+            activityyear_curr = activityyear;
+            tabpaneid = "activities" + activityyear;
+            ulid = `actlist${activityyear}`;
+            ulids.push(ulid);
+            htmlnavtabs += `<li><a data-toggle="tab" href="#${tabpaneid}">${activityyear_curr}</a></li>`;
+            htmlnavtabcontent += `</ul></div><div id="${tabpaneid}" class="tab-pane fade"><ul id="${ulid}">`;
+        }
+
+            if (item.DateRemoved == "") { //check if item not removed
+                htmlnavtabcontent += "<li><a target=\"_blank\" href=\"" + activitylink + "\">";
+                htmlnavtabcontent += item.ActivityTitle + " (" + item.ActivityDate + ")";
+                if (item.Remarks != "") htmlnavtabcontent += " - " + item.Remarks;
+                htmlnavtabcontent += "</a></li>";
+            }
+    });
+    htmlnavtabcontent += "</ul></li>";
+
+    document.getElementById("gadactivitiesyeartabs").innerHTML = htmlnavtabs;
+    document.getElementById("gadactivitiesyeartabcontent").innerHTML = htmlnavtabcontent;
+
+    ulids.forEach(function (item, index) { sortGadActivitiesList(item); });
+}
+
+function sortGadActivitiesList(ul) {
+    var ul = document.getElementById(ul);
+
+    Array.from(ul.getElementsByTagName("LI"))
+        .reverse()
+        .forEach(li => ul.appendChild(li));
+}
+

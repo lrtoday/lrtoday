@@ -1,0 +1,180 @@
+//#region Public Advisory Announcements
+function getPublicAdvisoryAnnouncements() {
+    var slides = "", indicators = "";
+    var count = 0;
+    var topost = true;
+    const dtNow = new Date();
+    var imgpath = "/pcsofiles/Infographics/PCSOAdvisory/";
+
+    /*let infographics = publicadvisory.filter(function (el) {
+        return (el.type == "Announcement" && el.dateremoved == "");
+    });
+    infographics.forEach(function (item, index) {
+        var postingdate = new Date(item.postdate);
+        topost = (item.postdate == "") ? true : (dtNow.getTime() >= postingdate.getTime());
+        topost = (item.dateremoved == "") ? topost : false; //(dtNow.getTime() >= item.dateremoved.getTime());
+        if (topost == true) {
+            if (count < 10) count++; else return false;
+            indicators += addItemIndicator(index, "myCarouselAdvisoryAnnouncements");
+            slides += addItemSlide(item, imgpath, "300px", (count == 1));
+        }
+        return true
+    });*/
+
+    let infographics = publicadvisory.filter(function (el) { return (el.type == "Announcement"); });
+
+    infographics.forEach(function (item, index) {
+        var dtToPost = new Date(item.postdate);
+        var dtRemoved = new Date(item.dateremoved);
+        topost = (item.postdate == "") ? topost : (dtNow >= dtToPost);          // posting date is defined
+        topost = (item.dateremoved == "") ? topost : !(dtNow >= dtRemoved);     // if item is removed
+        if (topost == true) {
+            if (count < 10) count++; else return false;
+            indicators += addItemIndicator(index, "myCarouselAdvisoryAnnouncements");
+            slides += addItemSlide(item, imgpath, "300px", (count == 1));
+        }
+        return true
+    });
+    return { slides, indicators }
+}
+
+function getPublicAdvisoryPromotions() {
+    var slides = "", indicators = "";
+    var count = 0;
+    var topost = true;
+    var dn = new Date();
+    var imgpath = "/pcsofiles/Infographics/PCSOAdvisory/";
+
+    let infographics = publicadvisory.filter(function (el) {
+        return (el.type == "Promotion" && el.dateremoved == "");
+    });
+    infographics.forEach(function (item, index) {
+        var postingdate = new Date(item.postdate + " 00:00:00");
+        topost = (item.postdate == "") ? true : (dn.getTime() >= postingdate.getTime());
+        topost = (item.dateremoved == "" && topost);
+        if (topost == true) {
+            if (count < 10) count++; else return false;
+            indicators += addItemIndicator(index, "myCarouselAdvisoryPromotions");
+            slides += addItemSlide(item, imgpath, "300px", (count == 1));
+        }
+        return true
+    });
+    return { slides, indicators }
+}
+
+function addItemIndicator(index, carouselID) {
+    var indicator = "";
+    indicator += "<li data-target=\"#" + carouselID + "\" data-slide-to=\"" + index + "\"";
+    if (index == 0) indicator += " class=\"active\"";
+    indicator += "></li>";
+    return indicator;
+}
+
+function addItemSlide(item, imgpath, imgsize, isactive) {
+    var slide = "";
+    var imagelink = imgpath + item.image;
+    var slidelink = (item.link == "") ? imagelink : item.link;
+    slide += "<div class=\"item";
+    if (isactive) slide += " active";
+    slide += "\"><a target=\"_blank\" href=\"" + slidelink + "\"><img src=\"";
+    //slide += ((item.withthumb) ? (imagelink.slice(0, -4) + "_thumb" + imagelink.slice(-4)) : imagelink);
+    slide += ((item.withthumb) ? (`${imagelink.slice(0, -4)}_thumb.jpg`) : imagelink);
+    slide += "\" style=\"width:" + imgsize + "\" /></a></div>";
+    return slide;
+}
+//#endregion
+
+//#region MAP Reports
+function getMAPReport() {
+    var slides = "", indicators = "";
+    //var len = (mapreport.length < 5) ? mapreport.length : 5;
+    let infographics = mapreport.filter(function (el) {
+        return el.dateremoved == "";
+    }).slice(0, 5);
+    infographics.forEach(function (item, index) {
+        var yearfolder = item.image.substr(9, 4);
+        var imglnk = "/pcsofiles/Infographics/MAPReports/" + yearfolder + "/" + item.image;
+
+        indicators += "<li data-target=\"#myCarouselMAPReport\" data-slide-to=\"" + index;
+        if (index == 0) indicators += "\" class=\"active";
+        indicators += "\"></li>";
+
+        slides += "<div class=\"item";
+        if (index == 0) slides += " active";
+        slides += "\"><a target=\"_blank\" href=\"";
+        slides += ((item.link == "") ? imglnk : item.link);
+        slides += "\"><img class=\"infographics\" src=\"" + imglnk + "\" /></a></div>";
+    });
+    return { slides, indicators }
+}
+//#endregion
+
+//#region Jackpot Winners
+function getJackpotWinners() {
+    var slides = "", indicators = "";
+    let infographics = jackpotwinners.filter(function (el) {
+        return el.dateremoved == "";
+    }).slice(0, 10);
+    infographics.forEach(function (item, index) {
+        var yearfolder = item.image.substr(13, 4);
+        var imglnk = "/pcsofiles/Infographics/Jackpot/" + yearfolder + "/" + item.image;
+
+        indicators += "<li data-target=\"#CarouselJackpotWinner\" data-slide-to=\"" + index;
+        if (index == 0) indicators += "\" class=\"active";
+        indicators += "\"></li>";
+
+        slides += "<div class=\"item";
+        if (index == 0) slides += " active";
+        slides += "\"><a target=\"_blank\" href=\"" + imglnk + "\"><img src=\"" + imglnk + "\" /></a></div>";
+    });
+    return { slides, indicators }
+}
+//#endregion
+
+//#region CAD IPPs
+function getIPPs() {
+    var slides = "", indicators = "";
+    let infographics = ipps.filter(function (el) {
+        return el.dateremoved == "";
+    }).slice(0, 10);
+    infographics.forEach(function (item, index) {
+        var imglnk = "/pcsofiles/Videos/CAD/" + item.thumbnail;
+        var vidlnk = "/pcsofiles/Videos/CAD/" + item.video;
+
+        indicators += "<li data-target=\"#CarouselIPP\" data-slide-to=\"" + index;
+        if (index == 0) indicators += "\" class=\"active";
+        indicators += "\"></li>";
+
+        slides += "<div class=\"item";
+        if (index == 0) slides += " active";
+        slides += "\"><a target=\"_blank\" href=\"" + vidlnk + "\"><img src=\"" + imglnk + "\" /></a></div>";
+    });
+    return { slides, indicators }
+}
+//#endregion
+
+//#region Jackpot Estimates
+function getJackpotEstimate() {
+    var slides = "", indicators = "";
+
+    //get the first two objects and sort in descending order
+    let infographics = jackpotestimate.filter(function (el) {
+        return el.dateremoved == "";
+    }).slice(0, 2).sort().reverse();
+
+    infographics.forEach(function (item, index) {
+        var folderyear = item.image.substring(15,19);
+        var foldermonth = item.image.substring(19, 21);
+        var imglnk = "/pcsofiles/Infographics/JackpotEstimate/" + folderyear + "/" + foldermonth + "/" + item.image;
+
+        indicators += "<li data-target=\"#CarouselJackpotEstimate\" data-slide-to=\"" + index;
+        if (index == 0) indicators += "\" class=\"active";
+        indicators += "\"></li>";
+
+        slides += "<div class=\"item";
+        if (index == 0) slides += " active";
+        slides += "\"><a target=\"_blank\" href=\"" + imglnk + "\"><img src=\"" + imglnk + "\"  style=\"width: 100 %; height: 220px;\" /></a></div>";
+    });
+    return { slides, indicators }
+}
+//#endregion

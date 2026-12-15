@@ -896,7 +896,7 @@ def generate_summary_card_b64(
     if jackpot:
         draw.text((70, 465), f"JACKPOT: {jackpot}", fill=(52, 211, 153), font=font_sub)
 
-    draw.text((64, 582), "Lotto Result Today  |  lottoresulttoday.pages.dev", fill=(148, 163, 184), font=font_footer)
+    draw.text((64, 582), "Lotto Result Today  |  lottoresulttoday.online", fill=(148, 163, 184), font=font_footer)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)

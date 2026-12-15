@@ -1,12 +1,15 @@
-import { useMemo, useState } from "react";
-import { Image as ImageIcon } from "lucide-react";
+import { type ReactNode, useMemo, useState } from "react";
+import { ArrowRight, Image as ImageIcon } from "lucide-react";
 import { DrawRecord, DrawTime, PCSO_GAMES } from "../types/lotto";
+import { ALL_DEDICATED_ROUTES, getSeoPathForGame } from "../types/seoRoutes";
 
 interface DrawBoardProps {
   latestByGame: Record<string, DrawRecord>;
   recentDraws: DrawRecord[];
   loading: boolean;
   onSelectCard: (draw: DrawRecord) => void;
+  onNavigatePath?: (path: string) => void;
+  heroAd?: ReactNode;
 }
 
 type TimeFilter = "ALL" | DrawTime;
@@ -32,6 +35,8 @@ export function DrawBoard({
   recentDraws,
   loading,
   onSelectCard,
+  onNavigatePath,
+  heroAd,
 }: DrawBoardProps) {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
@@ -72,8 +77,12 @@ export function DrawBoard({
     <section id="today-results" className="mx-auto max-w-6xl px-6 pt-8 pb-10">
       {/* Yoast-aligned H1 Hero Banner in PCSO Royal Blue + Crimson + Gold */}
       <div className="rounded-2xl bg-gradient-to-r from-[#002366] via-[#0038A8] to-[#002B7F] p-6 md:p-8 text-white shadow-sm">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
+        <div
+          className={`flex flex-col gap-6 lg:flex-row lg:justify-between ${
+            heroAd ? "lg:items-center" : "lg:items-end"
+          }`}
+        >
+          <div className="max-w-2xl flex-1">
             <p className="text-xs font-semibold tracking-wide text-[#FCD116]">
               Philippines Official Draw Coverage · 2:00 PM · 5:00 PM · 9:00 PM
             </p>
@@ -85,51 +94,121 @@ export function DrawBoard({
               <strong>Swertres 3D result today</strong>, <strong>EZ2 2D result today</strong>,{" "}
               4D, 6D, Ultra Lotto 6/58, Grand Lotto 6/55, Super Lotto 6/49, Mega Lotto 6/45, and Lotto 6/42 winning numbers and jackpot prizes.
             </p>
+
+            {heroAd && (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
+                  {(["ALL", "2PM", "5PM", "9PM"] as TimeFilter[]).map((tf) => (
+                    <button
+                      key={tf}
+                      type="button"
+                      onClick={() => setTimeFilter(tf)}
+                      className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        timeFilter === tf
+                          ? "bg-[#FCD116] text-slate-950 shadow-sm"
+                          : "text-white hover:bg-white/10"
+                      }`}
+                    >
+                      {tf === "ALL" ? "All Draws" : tf}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
+                  {(
+                    [
+                      { id: "all", label: "All Games" },
+                      { id: "digit", label: "3D / 2D / 4D" },
+                      { id: "jackpot", label: "Major 6/XX" },
+                    ] as const
+                  ).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat.id)}
+                      className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        categoryFilter === cat.id
+                          ? "bg-[#CE1126] text-white shadow-sm"
+                          : "text-white hover:bg-white/10"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
-              {(["ALL", "2PM", "5PM", "9PM"] as TimeFilter[]).map((tf) => (
-                <button
-                  key={tf}
-                  type="button"
-                  onClick={() => setTimeFilter(tf)}
-                  className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    timeFilter === tf
-                      ? "bg-[#FCD116] text-slate-950 shadow-sm"
-                      : "text-white hover:bg-white/10"
-                  }`}
-                >
-                  {tf === "ALL" ? "All Draws" : tf}
-                </button>
-              ))}
+          {heroAd ? (
+            <div className="shrink-0 flex justify-center lg:justify-end">
+              {heroAd}
             </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
+                {(["ALL", "2PM", "5PM", "9PM"] as TimeFilter[]).map((tf) => (
+                  <button
+                    key={tf}
+                    type="button"
+                    onClick={() => setTimeFilter(tf)}
+                    className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      timeFilter === tf
+                        ? "bg-[#FCD116] text-slate-950 shadow-sm"
+                        : "text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {tf === "ALL" ? "All Draws" : tf}
+                  </button>
+                ))}
+              </div>
 
-            <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
-              {(
-                [
-                  { id: "all", label: "All Games" },
-                  { id: "digit", label: "3D / 2D / 4D" },
-                  { id: "jackpot", label: "Major 6/XX" },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    categoryFilter === cat.id
-                      ? "bg-[#CE1126] text-white shadow-sm"
-                      : "text-white hover:bg-white/10"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+              <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
+                {(
+                  [
+                    { id: "all", label: "All Games" },
+                    { id: "digit", label: "3D / 2D / 4D" },
+                    { id: "jackpot", label: "Major 6/XX" },
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.id)}
+                    className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      categoryFilter === cat.id
+                        ? "bg-[#CE1126] text-white shadow-sm"
+                        : "text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
+
+      {/* Dedicated SEO Game & Yesterday Quick Links */}
+      <nav aria-label="PCSO Lotto Game Pages" className="mt-5 flex flex-wrap items-center gap-2">
+        {ALL_DEDICATED_ROUTES.map((route) => (
+          <a
+            key={route.path}
+            href={route.path}
+            onClick={(e) => {
+              if (onNavigatePath) {
+                e.preventDefault();
+                onNavigatePath(route.path);
+              }
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#0038A8] hover:text-[#0038A8] transition-colors whitespace-nowrap"
+          >
+            <span>{route.shortLabel}</span>
+            <ArrowRight className="h-3 w-3 opacity-60" />
+          </a>
+        ))}
+      </nav>
 
       {/* Big Result Numbers Grid */}
       {loading ? (
@@ -167,15 +246,35 @@ export function DrawBoard({
                   <div className={`${game.headerBg} px-6 py-4 text-white flex items-center justify-between gap-4`}>
                     <div>
                       <h2 className="text-lg font-extrabold tracking-tight text-white">
-                        {game.name}
+                        <a
+                          href={getSeoPathForGame(game.code)}
+                          onClick={(e) => {
+                            if (onNavigatePath) {
+                              e.preventDefault();
+                              onNavigatePath(getSeoPathForGame(game.code));
+                            }
+                          }}
+                          className="hover:underline underline-offset-4"
+                        >
+                          {game.name}
+                        </a>
                       </h2>
                       <p className="mt-0.5 text-xs text-white/85 font-mono tabular-nums">
                         {todayManila} · {timeFilter === "ALL" ? "2PM, 5PM & 9PM Draws" : `${timeFilter} Draw`}
                       </p>
                     </div>
-                    <span className="font-mono text-base font-extrabold tracking-wide text-[#FCD116] tabular-nums shrink-0">
+                    <a
+                      href={getSeoPathForGame(game.code)}
+                      onClick={(e) => {
+                        if (onNavigatePath) {
+                          e.preventDefault();
+                          onNavigatePath(getSeoPathForGame(game.code));
+                        }
+                      }}
+                      className="font-mono text-base font-extrabold tracking-wide text-[#FCD116] tabular-nums shrink-0 hover:underline"
+                    >
                       {game.code}
-                    </span>
+                    </a>
                   </div>
 
                   <div className="px-6 py-4 flex-1 flex flex-col justify-between">
@@ -259,7 +358,18 @@ export function DrawBoard({
                 <div className={`${game.headerBg} px-6 py-4 text-white flex items-center justify-between gap-4`}>
                   <div>
                     <h2 className="text-lg font-extrabold tracking-tight text-white">
-                      {game.name}
+                      <a
+                        href={getSeoPathForGame(game.code)}
+                        onClick={(e) => {
+                          if (onNavigatePath) {
+                            e.preventDefault();
+                            onNavigatePath(getSeoPathForGame(game.code));
+                          }
+                        }}
+                        className="hover:underline underline-offset-4"
+                      >
+                        {game.name}
+                      </a>
                     </h2>
                     <p className="mt-0.5 text-xs text-white/85">
                       {draw ? (
@@ -271,9 +381,18 @@ export function DrawBoard({
                       )}
                     </p>
                   </div>
-                  <span className="font-mono text-base font-extrabold tracking-wide text-[#FCD116] tabular-nums shrink-0">
+                  <a
+                    href={getSeoPathForGame(game.code)}
+                    onClick={(e) => {
+                      if (onNavigatePath) {
+                        e.preventDefault();
+                        onNavigatePath(getSeoPathForGame(game.code));
+                      }
+                    }}
+                    className="font-mono text-base font-extrabold tracking-wide text-[#FCD116] tabular-nums shrink-0 hover:underline"
+                  >
                     {game.code}
-                  </span>
+                  </a>
                 </div>
 
                 {/* Big Catchy Winning Numbers */}

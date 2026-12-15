@@ -1,13 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Dices, Search } from "lucide-react";
 import { DrawRecord, GameCode, PCSO_GAMES } from "../types/lotto";
 
 interface NumberCheckerProps {
   latestByGame: Record<string, DrawRecord>;
+  initialGame?: GameCode;
 }
 
-export function NumberChecker({ latestByGame }: NumberCheckerProps) {
-  const [selectedGame, setSelectedGame] = useState<GameCode>("3D");
+export function NumberChecker({ latestByGame, initialGame }: NumberCheckerProps) {
+  const [selectedGame, setSelectedGame] = useState<GameCode>(initialGame ?? "3D");
   const [inputValue, setInputValue] = useState("");
   const [checkedResult, setCheckedResult] = useState<{
     userNumbers: string[];
@@ -18,6 +19,15 @@ export function NumberChecker({ latestByGame }: NumberCheckerProps) {
     drawTime: string;
   } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialGame) {
+      setSelectedGame(initialGame);
+      setInputValue("");
+      setCheckedResult(null);
+      setErrorMsg(null);
+    }
+  }, [initialGame]);
 
   const gameMeta = useMemo(
     () => PCSO_GAMES.find((g) => g.code === selectedGame) ?? PCSO_GAMES[0],
