@@ -147,11 +147,12 @@ def seconds_until_next_window(current_dt: datetime) -> Tuple[str, float]:
 
 
 def _score_format(fmt: Dict[str, Any], prefer_progressive: bool = False) -> Optional[Tuple]:
-    """Score a yt-dlp format by OpenCV compatibility (H.264/m3u8 <=720p for live, progressive mp4 for VOD)."""
+    """Score a yt-dlp format by OpenCV compatibility (avoid unplayable mp4_dash fragments)."""
     url = fmt.get("url")
     vcodec = fmt.get("vcodec") or ""
     ext = fmt.get("ext") or ""
     proto = fmt.get("protocol") or ""
+    container = (fmt.get("container") or "").lower()
     if not url or vcodec in ("", "none") or ext == "mhtml":
         return None
 
@@ -162,14 +163,15 @@ def _score_format(fmt: Dict[str, Any], prefer_progressive: bool = False) -> Opti
     is_avc1 = 1 if ("avc1" in vcodec_lower or "h264" in vcodec_lower) else 0
     not_av1 = 0 if "av01" in vcodec_lower else 1
     is_m3u8 = 1 if "m3u8" in proto else 0
-    is_progressive = 1 if (ext == "mp4" and acodec != "none") else 0
+    is_dash = 1 if ("dash" in proto or container == "mp4_dash" or (bool(fmt.get("fragments")) and not is_m3u8)) else 0
+    is_progressive = 1 if (ext == "mp4" and acodec != "none" and not is_dash) else 0
     under_720 = 1 if 0 < height <= 720 else 0
     usable_proto = 1 if proto in ("https", "http", "m3u8", "m3u8_native") else 0
     is_mp4 = 1 if ext == "mp4" else 0
     res_score = height if height <= 720 else -height
     if prefer_progressive:
-        return (not_av1, is_avc1, under_720, is_mp4, is_progressive, usable_proto, 1 - is_m3u8, res_score)
-    return (not_av1, is_avc1, under_720, is_m3u8, is_progressive, usable_proto, is_mp4, res_score)
+        return (1 - is_dash, not_av1, is_avc1, under_720, is_progressive, is_m3u8, usable_proto, is_mp4, res_score)
+    return (1 - is_dash, not_av1, is_avc1, under_720, is_m3u8, is_progressive, usable_proto, is_mp4, res_score)
 
 
 def _pick_video_stream_candidates(
@@ -223,8 +225,8 @@ def resolve_live_stream_candidates(
     youtube_url: str,
     cookies_file: Optional[str] = None,
     prefer_progressive: bool = False,
-) -> List[Tuple[str, Dict[str, str]]]:
-    """Resolve ranked <=720p (.m3u8/mp4) stream URLs via yt-dlp without downloading."""
+) -> Tuple[List[Tuple[str, Dict[str, str]]], bool, float]:
+    """Resolve ranked <=720p stream URLs via yt-dlp. Returns (candidates, is_live, duration_sec)."""
     base_opts: Dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
@@ -239,13 +241,12 @@ def resolve_live_stream_candidates(
     live_fmt = (
         "bv*[vcodec^=avc1][height<=720][protocol*=m3u8]/"
         "b[vcodec^=avc1][height<=720]/"
-        "bv*[vcodec^=avc1][height<=720]/"
-        "18/bv*[height<=720]/b[height<=720]/bv*/b"
+        "18/bv*[height<=720][protocol*=m3u8]/b[height<=720]/bv*/b"
     )
     vod_fmt = (
-        "bv*[vcodec^=avc1][height<=720][ext=mp4]/"
-        "b[vcodec^=avc1][height<=720]/"
-        "18/bv*[height<=720]/b[height<=720]/bv*/b"
+        "b[vcodec^=avc1][height<=720][ext=mp4]/"
+        "bv*[vcodec^=avc1][height<=720][protocol*=m3u8]/"
+        "18/b[height<=720]/bv*[height<=720]/bv*/b"
     )
     attempts: List[Dict[str, Any]] = [
         {**base_opts, "format": vod_fmt if prefer_progressive else live_fmt},
@@ -266,7 +267,9 @@ def resolve_live_stream_candidates(
                     continue
                 candidates = _pick_video_stream_candidates(info, prefer_progressive=prefer_progressive)
                 if candidates:
-                    return candidates
+                    is_live = bool(info.get("is_live"))
+                    duration = float(info.get("duration") or 0.0)
+                    return candidates, is_live, duration
         except Exception as exc:
             last_err = exc
 
@@ -292,19 +295,20 @@ def _ensure_tls_ca_env() -> None:
 
 
 def open_capture(candidates: List[Tuple[str, Dict[str, str]]]) -> cv2.VideoCapture:
-    """Try opening ranked candidate stream URLs with OpenCV FFmpeg and minimal buffering."""
+    """Try opening ranked candidate stream URLs with OpenCV FFmpeg and HTTP reconnect enabled."""
     _ensure_tls_ca_env()
     for tls_verify in ("1", "0"):
         for stream_url, headers in candidates[:6]:
-            opts: List[str] = []
+            opts: List[str] = [
+                "reconnect;1",
+                "reconnect_streamed;1",
+                "reconnect_delay_max;5",
+            ]
             if headers and headers.get("User-Agent"):
                 opts.append(f"user_agent;{headers['User-Agent']}")
             if tls_verify == "0":
                 opts.append("tls_verify;0")
-            if opts:
-                os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = "|".join(opts)
-            else:
-                os.environ.pop("OPENCV_FFMPEG_CAPTURE_OPTIONS", None)
+            os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = "|".join(opts)
             cap = cv2.VideoCapture(stream_url, cv2.CAP_FFMPEG)
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
             if cap.isOpened() and cap.grab():
@@ -1213,6 +1217,7 @@ def main() -> int:
             start_at_sec = parts[0] * 3600 + parts[1] * 60 + parts[2]
     is_replay = start_at_sec is not None
     replay_seek_sec = start_at_sec or 0.0
+    vod_duration_sec = 0.0
     frame_idx = 0
     last_heartbeat_at = time.monotonic()
     frames_since_heartbeat = 0
@@ -1251,11 +1256,13 @@ def main() -> int:
             if cap is None or not cap.isOpened():
                 try:
                     log(f"Resolving <=720p stream for {draw_time} draw ({args.url})...")
-                    candidates = resolve_live_stream_candidates(
+                    candidates, stream_is_live, vod_duration_sec = resolve_live_stream_candidates(
                         args.url,
                         cookies_file=cookies_file,
                         prefer_progressive=is_replay,
                     )
+                    if not stream_is_live:
+                        is_replay = True
                     cap = open_capture(candidates)
                     if is_replay and replay_seek_sec > 0:
                         cap.set(cv2.CAP_PROP_POS_MSEC, replay_seek_sec * 1000.0)
@@ -1291,6 +1298,9 @@ def main() -> int:
                 break
 
             if not grab_ok:
+                if is_replay and vod_duration_sec > 0 and replay_seek_sec >= max(0.0, vod_duration_sec - 3.0):
+                    log(f"Reached end of VOD replay ({replay_seek_sec:.0f}s / {vod_duration_sec:.0f}s). Exiting cleanly.")
+                    break
                 log("[WARN] Stream frame grab failed (drop/EOF). Reconnecting...")
                 cap.release()
                 cap = None
@@ -1314,8 +1324,8 @@ def main() -> int:
 
             frame_idx += 1
             frames_since_heartbeat += 1
-            # With all templates loaded, only run slow EasyOCR badge fallback every 10th frame (~5s)
-            allow_ocr_fallback = (tpl_count < 11) or (frame_idx % 10 == 1)
+            # With all templates loaded, avoid stalling frame 1 with EasyOCR fallback
+            allow_ocr_fallback = (tpl_count < 11) or (frame_idx % 60 == 30)
 
             diag_frame: Dict[str, Any] = {}
             process_frame(
