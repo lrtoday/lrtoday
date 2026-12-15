@@ -329,8 +329,13 @@ def download_vod_file(
     base_opts: Dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
+        "noprogress": True,
         "noplaylist": True,
         "nopart": True,
+        "socket_timeout": 15,
+        "retries": 5,
+        "fragment_retries": 5,
+        "concurrent_fragment_downloads": 8,
         "outtmpl": str(target_dir / "replay.%(ext)s"),
         "format": (
             "bv*[vcodec^=avc1][height<=720][ext=mp4]/"
@@ -392,6 +397,12 @@ class LivePipeCapture:
             "--no-warnings",
             "--no-part",
             "--noplaylist",
+            "--socket-timeout",
+            "15",
+            "--retries",
+            "5",
+            "--fragment-retries",
+            "5",
             "-f",
             "b[vcodec^=avc1][height<=720]/bv*[vcodec^=avc1][height<=720]/95/94/93/18/b[height<=720]/bv*",
             "-o",
