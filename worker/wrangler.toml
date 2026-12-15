@@ -1,0 +1,18 @@
+name = "pcso-lotto-edge"
+account_id = "9e899f9c7f3dbe4485ec1bfd5631105d"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[vars]
+SNAPSHOT_TTL_SECONDS = "300"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lottoresulttoday-db"
+database_id = "b1440b17-a726-466b-a707-4c6e92072e84"

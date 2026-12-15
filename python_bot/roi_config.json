@@ -1,0 +1,28 @@
+{
+  "target_resolution": [1280, 720],
+  "notes": "Calibrated from all 2026 PCSO 2PM & 9PM 1280x720 broadcast screenshots (2D, 3D, 4D, 6D, 6/42, 6/45, 6/49, 6/55, 6/58).",
+  "rois": {
+    "BADGE_2D": [295, 458, 485, 650],
+    "BADGE_3D": [195, 455, 405, 655],
+    "BADGE_4D": [135, 475, 330, 655],
+    "BADGE_6": [65, 470, 270, 655],
+    "2D": [488, 470, 780, 622],
+    "3D": [408, 470, 855, 625],
+    "4D": [332, 470, 935, 625],
+    "6D": [258, 475, 1025, 625],
+    "JACKPOT_GAME": [65, 470, 270, 655],
+    "JACKPOT_NUMBERS": [258, 475, 1025, 625],
+    "JACKPOT_PRIZE": [305, 616, 870, 682]
+  },
+  "game_roi_mapping": {
+    "3D": "3D",
+    "2D": "2D",
+    "4D": "4D",
+    "6D": "6D",
+    "6/42": "JACKPOT_NUMBERS",
+    "6/45": "JACKPOT_NUMBERS",
+    "6/49": "JACKPOT_NUMBERS",
+    "6/55": "JACKPOT_NUMBERS",
+    "6/58": "JACKPOT_NUMBERS"
+  }
+}

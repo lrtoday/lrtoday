@@ -1,0 +1,96 @@
+name: PCSO Live Stream OCR
+
+on:
+  schedule:
+    # Asia/Manila (UTC+8):
+    # 05:50 UTC = 1:50 PM PHT (2:00 PM draw)
+    # 08:50 UTC = 4:50 PM PHT (5:00 PM draw)
+    # 12:50 UTC = 8:50 PM PHT (9:00 PM draw)
+    - cron: "50 5 * * *"
+    - cron: "50 8 * * *"
+    - cron: "50 12 * * *"
+  workflow_dispatch:
+    inputs:
+      draw_time:
+        description: "Draw window to force (leave 'auto' for Manila schedule)"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - 2PM
+          - 5PM
+          - 9PM
+      dry_run:
+        description: "Run OCR without posting to webhook"
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: pcso-live-ocr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run-ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Deno for yt-dlp YouTube extraction
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: python_bot/ocr_requirements.txt
+
+      - name: Cache EasyOCR model weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.EasyOCR/model
+          key: easyocr-models-v1
+
+      - name: Install OCR dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r python_bot/ocr_requirements.txt
+
+      - name: Prepare optional YouTube cookies
+        if: ${{ env.HAS_COOKIES == 'true' }}
+        env:
+          HAS_COOKIES: ${{ secrets.YOUTUBE_COOKIES_B64 != '' }}
+          YOUTUBE_COOKIES_B64: ${{ secrets.YOUTUBE_COOKIES_B64 }}
+        run: |
+          echo "$YOUTUBE_COOKIES_B64" | base64 --decode > /tmp/yt_cookies.txt
+
+      - name: Run Live Stream OCR
+        env:
+          YOUTUBE_LIVE_URL: ${{ secrets.YOUTUBE_LIVE_URL }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          API_SECRET_TOKEN: ${{ secrets.API_SECRET_TOKEN }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.draw_time }}" != "auto" ]; then
+              EXTRA_ARGS="$EXTRA_ARGS --force-draw-time ${{ inputs.draw_time }}"
+            fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              EXTRA_ARGS="$EXTRA_ARGS --dry-run"
+            fi
+          fi
+          if [ -f /tmp/yt_cookies.txt ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --cookies /tmp/yt_cookies.txt"
+          fi
+          python python_bot/stream_ocr.py --max-minutes 45 --exit-when-done $EXTRA_ARGS
+
+      - name: Clean up temporary cookies
+        if: always()
+        run: rm -f /tmp/yt_cookies.txt

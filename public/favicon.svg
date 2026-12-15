@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lotto Result Today icon">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0038A8" />
+      <stop offset="100%" stop-color="#00236B" />
+    </linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#FFF3A1" />
+      <stop offset="45%" stop-color="#FCD116" />
+      <stop offset="100%" stop-color="#D99B00" />
+    </radialGradient>
+  </defs>
+
+  <!-- Royal Blue rounded badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bgGrad)" />
+
+  <!-- Subtle Philippine Crimson diagonal accent -->
+  <path d="M2 46 Q24 38 62 50 L62 47 Q62 62 47 62 L17 62 Q2 62 2 47 Z" fill="#CE1126" opacity="0.9" />
+
+  <!-- Subtle outer white ring -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2" />
+
+  <!-- Glossy Gold Lottery Ball -->
+  <circle cx="32" cy="31" r="21" fill="url(#ballGrad)" stroke="#FFFFFF" stroke-width="2" />
+
+  <!-- Ball specular highlight -->
+  <ellipse cx="24" cy="19" rx="7" ry="4" transform="rotate(-25 24 19)" fill="#FFFFFF" opacity="0.55" />
+
+  <!-- Inner white number disc -->
+  <circle cx="32" cy="32" r="11.5" fill="#FFFFFF" />
+
+  <!-- Bold centered lucky ball number -->
+  <text
+    x="32"
+    y="37.5"
+    text-anchor="middle"
+    font-family="Arial, Helvetica, sans-serif"
+    font-weight="900"
+    font-size="17"
+    fill="#0F172A"
+  >8</text>
+</svg>

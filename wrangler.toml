@@ -1,0 +1,11 @@
+name = "lottoresulttoday"
+compatibility_date = "2025-03-01"
+pages_build_output_dir = "dist"
+
+[vars]
+SNAPSHOT_TTL_SECONDS = "300"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lottoresulttoday-db"
+database_id = "b1440b17-a726-466b-a707-4c6e92072e84"

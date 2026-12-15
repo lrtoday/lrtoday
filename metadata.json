@@ -1,0 +1,6 @@
+{
+  "name": "PCSO Live Stream OCR Bot",
+  "description": "Real-time YouTube Live Stream OCR module for monitoring PCSO lotto draws, validating winning numbers, and publishing results via webhook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
