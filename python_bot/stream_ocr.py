@@ -17,7 +17,10 @@ import os
 import re
 import shutil
 import signal
+import subprocess
 import sys
+import tempfile
+import threading
 import time
 from collections import Counter, deque
 from datetime import datetime, time as dt_time, timedelta
@@ -315,6 +318,177 @@ def open_capture(candidates: List[Tuple[str, Dict[str, str]]]) -> cv2.VideoCaptu
                 return cap
             cap.release()
     raise RuntimeError("cv2.VideoCapture failed to open any resolved stream URL.")
+
+
+def download_vod_file(
+    youtube_url: str,
+    target_dir: Path,
+    cookies_file: Optional[str] = None,
+) -> Path:
+    """Download a completed VOD replay to local disk via yt-dlp so OpenCV reads without HTTP drops."""
+    base_opts: Dict[str, Any] = {
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+        "nopart": True,
+        "outtmpl": str(target_dir / "replay.%(ext)s"),
+        "format": (
+            "bv*[vcodec^=avc1][height<=720][ext=mp4]/"
+            "b[vcodec^=avc1][height<=720][ext=mp4]/"
+            "18/b[height<=720]/bv*[height<=720]/b"
+        ),
+    }
+    js_runtimes = _detect_js_runtimes()
+    if js_runtimes:
+        base_opts["js_runtimes"] = js_runtimes
+    if cookies_file and os.path.isfile(cookies_file):
+        base_opts["cookiefile"] = cookies_file
+
+    attempts = [
+        base_opts,
+        {
+            **base_opts,
+            "extractor_args": {"youtube": {"player_client": ["android_vr", "tv", "web"]}},
+        },
+    ]
+    last_err: Optional[Exception] = None
+    for ydl_opts in attempts:
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                ydl.download([youtube_url])
+            files = [p for p in target_dir.iterdir() if p.is_file() and p.stat().st_size > 0]
+            if files:
+                return files[0]
+        except Exception as exc:
+            last_err = exc
+    raise RuntimeError(f"Failed to download VOD replay for {youtube_url}: {last_err}")
+
+
+class LivePipeCapture:
+    """Stream live YouTube video through yt-dlp -> ffmpeg raw BGR24 frames with a latest-frame reader thread."""
+
+    def __init__(
+        self,
+        youtube_url: str,
+        width: int,
+        height: int,
+        interval: float,
+        cookies_file: Optional[str] = None,
+    ) -> None:
+        self.width = width
+        self.height = height
+        self.frame_bytes = width * height * 3
+        self._lock = threading.Lock()
+        self._latest_frame: Optional[np.ndarray] = None
+        self._frame_seq = 0
+        self._eof = False
+        self._closed = False
+
+        yt_cmd = [
+            sys.executable,
+            "-m",
+            "yt_dlp",
+            "--quiet",
+            "--no-warnings",
+            "--no-part",
+            "--noplaylist",
+            "-f",
+            "b[vcodec^=avc1][height<=720]/bv*[vcodec^=avc1][height<=720]/95/94/93/18/b[height<=720]/bv*",
+            "-o",
+            "-",
+        ]
+        deno_path = shutil.which("deno")
+        if deno_path:
+            yt_cmd.extend(["--js-runtimes", f"deno:{deno_path}"])
+        if cookies_file and os.path.isfile(cookies_file):
+            yt_cmd.extend(["--cookies", cookies_file])
+        yt_cmd.append(youtube_url)
+
+        fps = 1.0 / max(0.2, interval)
+        ff_cmd = [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            "pipe:0",
+            "-vf",
+            f"scale={width}:{height},fps={fps:.3f}",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "bgr24",
+            "pipe:1",
+        ]
+
+        self._yt_proc = subprocess.Popen(yt_cmd, stdout=subprocess.PIPE)
+        self._ff_proc = subprocess.Popen(
+            ff_cmd,
+            stdin=self._yt_proc.stdout,
+            stdout=subprocess.PIPE,
+        )
+        if self._yt_proc.stdout is not None:
+            self._yt_proc.stdout.close()
+
+        self._thread = threading.Thread(target=self._reader_loop, daemon=True)
+        self._thread.start()
+
+    def _reader_loop(self) -> None:
+        stdout = self._ff_proc.stdout
+        if stdout is None:
+            with self._lock:
+                self._eof = True
+            return
+        try:
+            while not self._closed:
+                buf = bytearray()
+                while len(buf) < self.frame_bytes:
+                    chunk = stdout.read(self.frame_bytes - len(buf))
+                    if not chunk:
+                        with self._lock:
+                            self._eof = True
+                        return
+                    buf.extend(chunk)
+                arr = np.frombuffer(bytes(buf), dtype=np.uint8).reshape((self.height, self.width, 3)).copy()
+                with self._lock:
+                    self._latest_frame = arr
+                    self._frame_seq += 1
+        except Exception:
+            with self._lock:
+                self._eof = True
+
+    def wait_first_frame(self, timeout_sec: float = 20.0) -> bool:
+        deadline = time.monotonic() + timeout_sec
+        while time.monotonic() < deadline and _RUNNING:
+            with self._lock:
+                if self._latest_frame is not None:
+                    return True
+                if self._eof:
+                    return False
+            time.sleep(0.1)
+        return False
+
+    def read_latest(self, last_seq: int) -> Tuple[bool, Optional[np.ndarray], int, bool]:
+        with self._lock:
+            return (
+                self._latest_frame is not None and self._frame_seq != last_seq,
+                self._latest_frame,
+                self._frame_seq,
+                self._eof,
+            )
+
+    def close(self) -> None:
+        self._closed = True
+        for proc in (self._ff_proc, self._yt_proc):
+            try:
+                if proc.poll() is None:
+                    proc.terminate()
+                    proc.wait(timeout=2)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
 
 
 def preprocess_roi(frame: np.ndarray, bbox: List[int]) -> Optional[np.ndarray]:
@@ -1201,11 +1375,16 @@ def main() -> int:
 
     reconnect_backoff = 2.0
     cap: Optional[cv2.VideoCapture] = None
+    live_pipe: Optional[LivePipeCapture] = None
+    live_pipe_seq = -1
+    vod_tmp_dir: Optional[tempfile.TemporaryDirectory[str]] = None
     last_wait_log = 0.0
     session_started_at = time.monotonic()
     max_seconds = args.max_minutes * 60.0 if args.max_minutes > 0 else None
     cookies_file = args.cookies.strip() or None
     rois = config.get("rois", {})
+    target_res = config.get("target_resolution", [1280, 720])
+    target_w, target_h = int(target_res[0]), int(target_res[1])
     start_at_sec: Optional[float] = None
     if args.start_at:
         parts = [float(p) for p in args.start_at.strip().split(":")]
@@ -1223,6 +1402,16 @@ def main() -> int:
     frames_since_heartbeat = 0
     last_diag: Dict[str, Any] = {}
 
+    def release_streams() -> None:
+        nonlocal cap, live_pipe, live_pipe_seq
+        if cap is not None:
+            cap.release()
+            cap = None
+        if live_pipe is not None:
+            live_pipe.close()
+            live_pipe = None
+            live_pipe_seq = -1
+
     try:
         while _RUNNING:
             if max_seconds is not None and (time.monotonic() - session_started_at) >= max_seconds:
@@ -1234,9 +1423,7 @@ def main() -> int:
             draw_date = args.force_date or current_dt.strftime("%Y-%m-%d")
 
             if draw_time is None:
-                if cap is not None:
-                    cap.release()
-                    cap = None
+                release_streams()
                 next_label, wait_sec = seconds_until_next_window(current_dt)
                 now_mono = time.monotonic()
                 if now_mono - last_wait_log >= 60.0:
@@ -1252,8 +1439,8 @@ def main() -> int:
                     log(f"All expected {draw_time} games published ({', '.join(expected)}). Exiting cleanly.")
                     break
 
-            # Ensure live stream is connected
-            if cap is None or not cap.isOpened():
+            # Ensure stream or downloaded VOD replay is open
+            if cap is None and live_pipe is None:
                 try:
                     log(f"Resolving <=720p stream for {draw_time} draw ({args.url})...")
                     candidates, stream_is_live, vod_duration_sec = resolve_live_stream_candidates(
@@ -1263,64 +1450,114 @@ def main() -> int:
                     )
                     if not stream_is_live:
                         is_replay = True
-                    cap = open_capture(candidates)
-                    if is_replay and replay_seek_sec > 0:
-                        cap.set(cv2.CAP_PROP_POS_MSEC, replay_seek_sec * 1000.0)
-                        log(f"Seeked replay stream to {replay_seek_sec:.0f}s.")
+                        if vod_tmp_dir is not None:
+                            vod_tmp_dir.cleanup()
+                        vod_tmp_dir = tempfile.TemporaryDirectory(prefix="pcso_vod_")
+                        log("Completed VOD detected; downloading local replay via yt-dlp for drop-free scanning...")
+                        vod_path = download_vod_file(
+                            args.url,
+                            Path(vod_tmp_dir.name),
+                            cookies_file=cookies_file,
+                        )
+                        cap = cv2.VideoCapture(str(vod_path))
+                        if not cap.isOpened():
+                            raise RuntimeError(f"Failed to open downloaded replay file: {vod_path}")
+                        if replay_seek_sec > 0:
+                            cap.set(cv2.CAP_PROP_POS_MSEC, replay_seek_sec * 1000.0)
+                            log(f"Seeked local replay to {replay_seek_sec:.0f}s.")
+                        size_mb = vod_path.stat().st_size / (1024 * 1024)
+                        log(f"Scanning local replay ({size_mb:.1f} MB) at {args.interval}s video steps...")
+                    elif shutil.which("ffmpeg"):
+                        live_pipe = LivePipeCapture(
+                            youtube_url=args.url,
+                            width=target_w,
+                            height=target_h,
+                            interval=args.interval,
+                            cookies_file=cookies_file,
+                        )
+                        if not live_pipe.wait_first_frame(timeout_sec=25.0):
+                            live_pipe.close()
+                            live_pipe = None
+                            raise RuntimeError("yt-dlp/ffmpeg live pipe produced no frames within 25s.")
+                        live_pipe_seq = -1
+                        log(f"Connected to live yt-dlp+ffmpeg pipe ({target_w}x{target_h}, 1 frame/{args.interval}s).")
+                    else:
+                        cap = open_capture(candidates)
+                        log(f"Connected to live HLS stream. Sampling 1 frame every {args.interval}s.")
                     reconnect_backoff = 2.0
-                    log(f"Connected to {'replay' if is_replay else 'live HLS'} stream. Sampling 1 frame every {args.interval}s.")
                 except Exception as exc:
                     log(f"[WARN] Stream connection failed: {exc}. Retrying in {reconnect_backoff:.0f}s...")
                     time.sleep(reconnect_backoff)
                     reconnect_backoff = min(30.0, reconnect_backoff * 2.0)
                     continue
 
-            next_sample_at = time.monotonic() + args.interval
-            grab_ok = True
-            if is_replay:
-                # Pace VOD replays at ~1x real-time instead of fast-forwarding buffered HTTP chunks
-                raw_fps = cap.get(cv2.CAP_PROP_FPS)
-                stream_fps = raw_fps if 5.0 <= raw_fps <= 120.0 else 30.0
-                steps = max(1, int(round(stream_fps * args.interval)))
-                for _ in range(steps):
-                    if not _RUNNING or not cap.grab():
-                        grab_ok = False
-                        break
-            else:
-                # Drain intermediate live buffer frames via grab() until sample interval elapses
-                while _RUNNING and time.monotonic() < next_sample_at:
-                    if not cap.grab():
-                        grab_ok = False
-                        break
-                    time.sleep(0.01)
-
-            if not _RUNNING:
-                break
-
-            if not grab_ok:
-                if is_replay and vod_duration_sec > 0 and replay_seek_sec >= max(0.0, vod_duration_sec - 3.0):
-                    log(f"Reached end of VOD replay ({replay_seek_sec:.0f}s / {vod_duration_sec:.0f}s). Exiting cleanly.")
+            frame: Optional[np.ndarray] = None
+            if live_pipe is not None:
+                time.sleep(args.interval)
+                if not _RUNNING:
                     break
-                log("[WARN] Stream frame grab failed (drop/EOF). Reconnecting...")
-                cap.release()
-                cap = None
-                time.sleep(reconnect_backoff)
-                reconnect_backoff = min(30.0, reconnect_backoff * 2.0)
-                continue
-
-            ok, frame = cap.retrieve()
-            if not ok or frame is None:
-                log("[WARN] Failed to retrieve decoded frame. Reconnecting...")
-                cap.release()
-                cap = None
-                continue
-
-            if is_replay:
-                pos_msec = cap.get(cv2.CAP_PROP_POS_MSEC)
-                if pos_msec > 0:
-                    replay_seek_sec = pos_msec / 1000.0
+                has_new, latest_frame, new_seq, pipe_eof = live_pipe.read_latest(live_pipe_seq)
+                if pipe_eof and not has_new:
+                    log("[WARN] Live pipe ended/dropped. Reconnecting...")
+                    release_streams()
+                    time.sleep(reconnect_backoff)
+                    reconnect_backoff = min(30.0, reconnect_backoff * 2.0)
+                    continue
+                if not has_new or latest_frame is None:
+                    continue
+                live_pipe_seq = new_seq
+                frame = latest_frame
+            elif cap is not None:
+                if is_replay:
+                    raw_fps = cap.get(cv2.CAP_PROP_FPS)
+                    stream_fps = raw_fps if 5.0 <= raw_fps <= 120.0 else 30.0
+                    steps = max(1, int(round(stream_fps * args.interval)))
+                    grab_ok = True
+                    for _ in range(steps):
+                        if not _RUNNING or not cap.grab():
+                            grab_ok = False
+                            break
                 else:
-                    replay_seek_sec += args.interval
+                    next_sample_at = time.monotonic() + args.interval
+                    grab_ok = True
+                    while _RUNNING and time.monotonic() < next_sample_at:
+                        if not cap.grab():
+                            grab_ok = False
+                            break
+                        time.sleep(0.01)
+
+                if not _RUNNING:
+                    break
+
+                if not grab_ok:
+                    if is_replay:
+                        log(f"Reached end of VOD replay ({replay_seek_sec:.0f}s / {vod_duration_sec:.0f}s). Exiting cleanly.")
+                        break
+                    log("[WARN] Stream frame grab failed (drop/EOF). Reconnecting...")
+                    release_streams()
+                    time.sleep(reconnect_backoff)
+                    reconnect_backoff = min(30.0, reconnect_backoff * 2.0)
+                    continue
+
+                ok, retrieved = cap.retrieve()
+                if not ok or retrieved is None:
+                    if is_replay:
+                        log(f"Reached end of VOD replay ({replay_seek_sec:.0f}s / {vod_duration_sec:.0f}s). Exiting cleanly.")
+                        break
+                    log("[WARN] Failed to retrieve decoded frame. Reconnecting...")
+                    release_streams()
+                    continue
+                frame = retrieved
+
+                if is_replay:
+                    pos_msec = cap.get(cv2.CAP_PROP_POS_MSEC)
+                    if pos_msec > 0:
+                        replay_seek_sec = pos_msec / 1000.0
+                    else:
+                        replay_seek_sec += args.interval
+
+            if frame is None:
+                continue
 
             frame_idx += 1
             frames_since_heartbeat += 1
@@ -1357,14 +1594,10 @@ def main() -> int:
                 )
                 frames_since_heartbeat = 0
                 last_heartbeat_at = now_mono
-
-            if is_replay:
-                remaining = next_sample_at - time.monotonic()
-                if remaining > 0:
-                    time.sleep(remaining)
     finally:
-        if cap is not None:
-            cap.release()
+        release_streams()
+        if vod_tmp_dir is not None:
+            vod_tmp_dir.cleanup()
         log("Stream OCR watcher stopped.")
 
     return 0

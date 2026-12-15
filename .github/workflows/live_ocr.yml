@@ -63,10 +63,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r python_bot/ocr_requirements.txt
 
-      - name: Configure TLS certificates for OpenCV FFmpeg
+      - name: Configure TLS certificates and FFmpeg
         run: |
           sudo mkdir -p /etc/pki/tls/certs
           sudo ln -sf /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
 
       - name: Prepare optional YouTube cookies
         if: ${{ env.HAS_COOKIES == 'true' }}
