@@ -515,12 +515,14 @@ def preprocess_roi(frame: np.ndarray, bbox: List[int]) -> Optional[np.ndarray]:
         return None
 
     crop = frame[y1:y2, x1:x2]
-    upscaled = cv2.resize(crop, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
-    lab = cv2.cvtColor(upscaled, cv2.COLOR_BGR2LAB)
+    # Ball ROIs (~150px tall) already have 40-50px digits; upscaling 2x makes EasyOCR CPU 4x-10x slower.
+    # Only upscale compact text ROIs such as JACKPOT_PRIZE (~66px tall).
+    if crop.shape[0] < 100:
+        crop = cv2.resize(crop, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
+    lab = cv2.cvtColor(crop, cv2.COLOR_BGR2LAB)
     l_chan, _, _ = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8))
-    l_clahe = clahe.apply(l_chan)
-    return cv2.bilateralFilter(l_clahe, d=7, sigmaColor=50, sigmaSpace=50)
+    return clahe.apply(l_chan)
 
 
 def preprocess_badge(frame: np.ndarray, bbox: List[int]) -> Optional[np.ndarray]:
@@ -615,15 +617,24 @@ def match_badge_template(
             continue
         for tpl in tpl_list:
             th, tw = tpl.shape[:2]
-            for scale in (0.92, 1.0, 1.08):
-                nw, nh = int(tw * scale), int(th * scale)
-                if nw < 20 or nh < 20 or nw >= sw or nh >= sh:
-                    continue
-                resized_tpl = tpl if scale == 1.0 else cv2.resize(tpl, (nw, nh), interpolation=cv2.INTER_AREA)
-                res = cv2.matchTemplate(search_patch, resized_tpl, cv2.TM_CCOEFF_NORMED)
-                _, max_val, _, _ = cv2.minMaxLoc(res)
-                if max_val > best_by_game.get(game_code, 0.0):
-                    best_by_game[game_code] = float(max_val)
+            if tw < 20 or th < 20 or tw >= sw or th >= sh:
+                continue
+            res = cv2.matchTemplate(search_patch, tpl, cv2.TM_CCOEFF_NORMED)
+            _, max_1x, _, _ = cv2.minMaxLoc(res)
+            best_score = float(max_1x)
+            # Only test slight zoom scales if 1.0x already shows a plausible badge match
+            if 0.45 <= best_score < min_score:
+                for scale in (0.92, 1.08):
+                    nw, nh = int(tw * scale), int(th * scale)
+                    if nw < 20 or nh < 20 or nw >= sw or nh >= sh:
+                        continue
+                    resized_tpl = cv2.resize(tpl, (nw, nh), interpolation=cv2.INTER_AREA)
+                    res_s = cv2.matchTemplate(search_patch, resized_tpl, cv2.TM_CCOEFF_NORMED)
+                    _, max_s, _, _ = cv2.minMaxLoc(res_s)
+                    if max_s > best_score:
+                        best_score = float(max_s)
+            if best_score > best_by_game.get(game_code, 0.0):
+                best_by_game[game_code] = best_score
 
     if not best_by_game:
         return None, 0.0
@@ -1572,8 +1583,8 @@ def main() -> int:
 
             frame_idx += 1
             frames_since_heartbeat += 1
-            # With all templates loaded, avoid stalling frame 1 with EasyOCR fallback
-            allow_ocr_fallback = (tpl_count < 11) or (frame_idx % 60 == 30)
+            # Skip periodic slow EasyOCR badge fallback whenever all 11 badge templates are loaded
+            allow_ocr_fallback = tpl_count < 11
 
             diag_frame: Dict[str, Any] = {}
             process_frame(
