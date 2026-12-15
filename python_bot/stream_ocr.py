@@ -571,9 +571,13 @@ def run_ocr(
     return " ".join(str(r).strip().upper() for r in results if str(r).strip())
 
 
-def load_badge_templates(templates_dir: Path) -> Dict[str, List[np.ndarray]]:
-    """Load PCSO game logo badge templates from badge_templates/ for fast visual matching."""
-    loaded: Dict[str, List[np.ndarray]] = {}
+def load_badge_templates(templates_dir: Path) -> Dict[str, List[Tuple[np.ndarray, float]]]:
+    """
+    Load PCSO game logo badge templates from badge_templates/.
+    Stores (template_img, min_score) pairs: full badge (0.60) plus an inner-core crop (0.68)
+    with outer decorative rims trimmed so seasonal borders (e.g. Christmas parols) still match.
+    """
+    loaded: Dict[str, List[Tuple[np.ndarray, float]]] = {}
     if not templates_dir.is_dir():
         return loaded
     for filename, game_code in TEMPLATE_FILE_GAME_MAP.items():
@@ -582,20 +586,29 @@ def load_badge_templates(templates_dir: Path) -> Dict[str, List[np.ndarray]]:
             continue
         tpl = cv2.imread(str(path), cv2.IMREAD_COLOR)
         if tpl is not None and tpl.size > 0:
-            loaded.setdefault(game_code, []).append(tpl)
+            entries = loaded.setdefault(game_code, [])
+            entries.append((tpl, 0.60))
+            th, tw = tpl.shape[:2]
+            if th >= 80 and tw >= 80:
+                if filename == "6_49.png":
+                    core = tpl[int(th * 0.08) : int(th * 0.76), int(tw * 0.16) : int(tw * 0.96)]
+                else:
+                    core = tpl[int(th * 0.15) : int(th * 0.85), int(tw * 0.16) : int(tw * 0.90)]
+                if core.shape[0] >= 40 and core.shape[1] >= 40:
+                    entries.append((core, 0.68))
     return loaded
 
 
 def match_badge_template(
     frame: np.ndarray,
     bbox: List[int],
-    templates: Dict[str, List[np.ndarray]],
+    templates: Dict[str, List[Tuple[np.ndarray, float]]],
     allowed_games: Optional[set[str]] = None,
     min_score: float = 0.60,
 ) -> Tuple[Optional[str], float]:
     """
-    Match known PCSO game logo templates inside `bbox` (+18px search margin) across
-    slight scale variations. Returns (matched_game, best_score).
+    Match known PCSO game logo templates inside `bbox` (+18px search margin).
+    Supports both full badges and inner-core crops (border-resilient). Returns (matched_game, best_score).
     """
     if not templates:
         return None, 0.0
@@ -611,11 +624,12 @@ def match_badge_template(
     if sh < 40 or sw < 40:
         return None, 0.0
 
-    best_by_game: Dict[str, float] = {}
+    best_by_game: Dict[str, Tuple[float, float]] = {}
     for game_code, tpl_list in templates.items():
         if allowed_games is not None and game_code not in allowed_games:
             continue
-        for tpl in tpl_list:
+        for tpl, tpl_min_score in tpl_list:
+            req_score = max(min_score, tpl_min_score)
             th, tw = tpl.shape[:2]
             if tw < 20 or th < 20 or tw >= sw or th >= sh:
                 continue
@@ -623,7 +637,7 @@ def match_badge_template(
             _, max_1x, _, _ = cv2.minMaxLoc(res)
             best_score = float(max_1x)
             # Only test slight zoom scales if 1.0x already shows a plausible badge match
-            if 0.45 <= best_score < min_score:
+            if 0.45 <= best_score < req_score:
                 for scale in (0.92, 1.08):
                     nw, nh = int(tw * scale), int(th * scale)
                     if nw < 20 or nh < 20 or nw >= sw or nh >= sh:
@@ -633,16 +647,17 @@ def match_badge_template(
                     _, max_s, _, _ = cv2.minMaxLoc(res_s)
                     if max_s > best_score:
                         best_score = float(max_s)
-            if best_score > best_by_game.get(game_code, 0.0):
-                best_by_game[game_code] = best_score
+            prev_score, prev_req = best_by_game.get(game_code, (0.0, req_score))
+            if best_score > prev_score:
+                best_by_game[game_code] = (best_score, req_score)
 
     if not best_by_game:
         return None, 0.0
 
-    ranked = sorted(best_by_game.items(), key=lambda item: item[1], reverse=True)
-    top_game, top_score = ranked[0]
-    second_score = ranked[1][1] if len(ranked) > 1 else 0.0
-    if top_score >= min_score and (top_score - second_score >= 0.04 or len(ranked) == 1):
+    ranked = sorted(best_by_game.items(), key=lambda item: item[1][0], reverse=True)
+    top_game, (top_score, top_req) = ranked[0]
+    second_score = ranked[1][1][0] if len(ranked) > 1 else 0.0
+    if top_score >= top_req and (top_score - second_score >= 0.04 or len(ranked) == 1):
         return top_game, top_score
     return None, top_score
 
@@ -1049,7 +1064,7 @@ def process_frame(
     dry_run: bool,
     debug_dir: Optional[Path] = None,
     verbose: bool = False,
-    badge_templates: Optional[Dict[str, List[np.ndarray]]] = None,
+    badge_templates: Optional[Dict[str, List[Tuple[np.ndarray, float]]]] = None,
     allow_ocr_badge_fallback: bool = True,
     diag: Optional[Dict[str, Any]] = None,
 ) -> None:
@@ -1583,8 +1598,8 @@ def main() -> int:
 
             frame_idx += 1
             frames_since_heartbeat += 1
-            # Skip periodic slow EasyOCR badge fallback whenever all 11 badge templates are loaded
-            allow_ocr_fallback = tpl_count < 11
+            # Skip periodic slow EasyOCR badge fallback whenever all 9 games have templates loaded
+            allow_ocr_fallback = len(badge_templates) < 9
 
             diag_frame: Dict[str, Any] = {}
             process_frame(
